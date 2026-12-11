@@ -60,9 +60,22 @@
   var gauge = function (pc, lbl, col) { pc = pc == null ? null : Math.max(0, Math.min(100, +pc)); return '<div class="g" style="background:conic-gradient(' + col + ' ' + ((pc || 0) * 3.6) + 'deg,#1a2c4f 0)"><div><small>' + lbl + '</small><b>' + (pc == null ? '—' : Math.round(pc) + '%') + '</b></div></div>'; };
   var stat = function (ok, txt) { return '<span class="' + (ok ? 'nok' : 'nbad') + '">' + E(txt) + '<i>' + (ok ? IC.check : IC.x) + '</i></span>'; };
   var go = function (t) { return 'onclick="show(\'' + t + '\')"'; };
-  var netName = null, pending=null, generation=0;
+  function sampleRadiusTraffic(rows,previous,now){
+  const next=new Map();let down=0,up=0,covered=0,latest=0;
+  for(const x of rows){
+    const id=String(x.id),at=Date.parse(x.updated),rx=Number(x.bytes_out),tx=Number(x.bytes_in);
+    if(x.id==null||next.has(id)||!Number.isFinite(at)||at>now+30000||now-at>180000||x.bytes_out==null||x.bytes_in==null||!Number.isFinite(rx)||!Number.isFinite(tx)||rx<0||tx<0)continue;
+    const old=previous.get(id);let rate=null;
+    if(old&&at===old.at&&rx===old.rx&&tx===old.tx)rate=old.rate;
+    else if(old&&at>old.at&&at-old.at<=600000&&rx>=old.rx&&tx>=old.tx)rate={down:(rx-old.rx)*8000/(at-old.at),up:(tx-old.tx)*8000/(at-old.at)};
+    next.set(id,{at,rx,tx,rate});
+    if(rate&&Number.isFinite(rate.down)&&Number.isFinite(rate.up)){down+=rate.down;up+=rate.up;covered++;latest=Math.max(latest,at);}
+  }
+  return {next,down,up,covered,latest};
+}
+  var netName = null, pending=null, generation=0, trafficPrevious=new Map();
   window.resetDashboardView=function(){
-    generation++;pending=null;netName=null;panel.replaceChildren();
+    generation++;pending=null;netName=null;trafficPrevious.clear();panel.replaceChildren();
     if(status)status.replaceChildren();if(upd)upd.textContent='';
     const pill=document.getElementById('ndpill');if(pill)pill.remove();
     noticeState('جاري تحميل لوحة المعلومات…');
@@ -100,8 +113,12 @@
       .concat((d.sales || []).map(function (x) { return { at: x.first_login, t: 'بيع كرت ' + x.username + ' — ' + N(x.price), c: '#d9860b', i: IC.cart }; }))
       .concat((d.log || []).filter(function (x) { return !x.ok; }).slice(0, 4).map(function (x) { return { at: x.at, t: 'رفض دخول ' + x.username + (x.reason ? ' — ' + x.reason : ''), c: '#c21d3a', i: IC.x }; }))
       .sort(function (a, b) { return new Date(b.at) - new Date(a.at); }).slice(0, 7);
+    const traffic=sampleRadiusTraffic(ses,trafficPrevious,Date.now());
+    trafficPrevious=traffic.next;
+    const mbps=v=>traffic.covered?(v/1e6).toFixed(1):'—';
+    const speedCard='<div class="rad-traffic-card" role="group" aria-label="سرعة حركة مشتركي الراديوس التقديرية"><div class="rad-traffic-heading">'+IC.wifi+'<span>سرعة حركة المشتركين</span></div><div class="rad-traffic-rates"><div><small>↓ تنزيل</small><b dir="ltr">'+mbps(traffic.down)+' <em>Mbps</em></b></div><div><small>↑ رفع</small><b dir="ltr">'+mbps(traffic.up)+' <em>Mbps</em></b></div></div><small class="rad-traffic-note">'+(traffic.covered?'تقدير Accounting • '+N(traffic.covered)+' جلسة مقاسة من '+N(Math.max(on,ses.length))+' • آخر عينة '+E(HM(traffic.latest)):'بانتظار عينتين من Accounting')+'</small><small class="rad-traffic-note">ليست قراءة منفذ WAN المباشرة</small></div>';
     ses = ses.slice().sort(function (a, b) { return (+b.bytes_out || 0) - (+a.bytes_out || 0); }).slice(0, 10);
-    panel.innerHTML =
+    panel.innerHTML = speedCard +
       '<div class="nt">' +
       '<a class="tl g-blue" ' + go('nets') + '><div class="i">' + IC.router + '</div><div><span>أجهزة NAS</span><b>' + N(o.nas.length) + '</b><small>' + N(nasOn) + ' نشط</small></div></a>' +
       '<a class="tl g-teal" ' + go('plans') + '><div class="i">' + IC.layers + '</div><div><span>الباقات</span><b>' + N(o.plans) + '</b></div></a>' +

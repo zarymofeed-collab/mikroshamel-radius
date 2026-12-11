@@ -80,3 +80,14 @@ html[data-theme] body #app main #t-home #sys{grid-template-columns:minmax(0,1fr)
 }
 
 @media screen{html body #app main #t-home #sys .measurement-time{display:block;margin-top:5px;font-size:11px!important;line-height:1.5!important;white-space:normal;color:var(--dim)!important}html[data-theme="light"] body #app main #t-home #sys .measurement-time{color:#435c73!important}html[data-theme="dark"] body #app main #t-home #sys .measurement-time{color:#b4c9db!important}}
+
+@media screen{
+html body #app main #nd .rad-traffic-card{display:flex!important;flex-direction:column;gap:9px;background:linear-gradient(125deg,#51218a,#7126a3)!important;color:#fff!important;border:1px solid #9562c6!important;border-radius:16px;padding:14px 16px;margin:0 0 12px;min-width:0;max-width:100%;box-sizing:border-box}
+html body #app main #nd .rad-traffic-heading{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:800;color:#fff!important}
+html body #app main #nd .rad-traffic-heading svg{width:22px;height:22px;flex:none}
+html body #app main #nd .rad-traffic-rates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+html body #app main #nd .rad-traffic-rates>div{display:flex;flex-direction:column;min-width:0;gap:3px}
+html body #app main #nd .rad-traffic-rates small,html body #app main #nd .rad-traffic-note{color:#f2e8ff!important;font-size:11px!important;line-height:1.6;opacity:1!important}
+html body #app main #nd .rad-traffic-rates b{color:#fff!important;font-size:clamp(18px,5vw,28px)!important;line-height:1.3;font-variant-numeric:tabular-nums;text-align:right;white-space:normal;overflow-wrap:normal}
+html body #app main #nd .rad-traffic-rates em{font-size:12px!important;font-style:normal;color:#fff!important}
+}
