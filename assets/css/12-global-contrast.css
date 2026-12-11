@@ -1,0 +1,154 @@
+
+
+/* =========================================================
+   Global theme consistency patch — every network-admin section
+   Theme switch is global; this layer removes hard-coded text
+   colors/backgrounds that caused unreadable headings in dark mode.
+   ========================================================= */
+html,body,#app,main{color:var(--text)}
+header .hrow .t b,
+header .hrow .t #ptitle,
+main .sec,main .sec .sp,
+main section h1,main section h2,main section h3,main section h4,
+main section label{color:var(--text)!important}
+main section .help,main section .mut,main section .cs,
+main section .stat .l,main section .stat .s{color:var(--dim)}
+main section .card,main section .kpi,main section .mini,
+main section .chart,main section .sk,main section .ses,
+main section .urow,main section .sc,main section .tw,
+main section .bar,main section .oc{
+ color:var(--text);
+}
+html[data-theme="dark"] body,
+html[data-theme="dark"] #app{background:#0B1220!important;color:#E6EDF7!important}
+html[data-theme="dark"] header,
+html[data-theme="dark"] .hrow{color:#E6EDF7!important}
+html[data-theme="dark"] header .hrow .t b,
+html[data-theme="dark"] header .hrow .t #ptitle,
+html[data-theme="dark"] main .sec,
+html[data-theme="dark"] main .sec .sp,
+html[data-theme="dark"] main section h1,
+html[data-theme="dark"] main section h2,
+html[data-theme="dark"] main section h3,
+html[data-theme="dark"] main section h4,
+html[data-theme="dark"] main section label{color:#E6EDF7!important}
+html[data-theme="dark"] main section .help,
+html[data-theme="dark"] main section .mut,
+html[data-theme="dark"] main section .cs,
+html[data-theme="dark"] main section .stat .l,
+html[data-theme="dark"] main section .stat .s{color:#9FB0C8!important}
+html[data-theme="dark"] main section .card,
+html[data-theme="dark"] main section .kpi,
+html[data-theme="dark"] main section .mini,
+html[data-theme="dark"] main section .chart,
+html[data-theme="dark"] main section .sk,
+html[data-theme="dark"] main section .ses,
+html[data-theme="dark"] main section .urow,
+html[data-theme="dark"] main section .sc,
+html[data-theme="dark"] main section .tw,
+html[data-theme="dark"] main section .bar,
+html[data-theme="dark"] main section .oc{
+ background-color:var(--card)!important;color:var(--text)!important;
+ border-color:var(--border)!important
+}
+html[data-theme="dark"] main section input,
+html[data-theme="dark"] main section select,
+html[data-theme="dark"] main section textarea{
+ background:#0D1A2D!important;color:#E6EDF7!important;border-color:#2A3C5B!important
+}
+html[data-theme="dark"] main section input::placeholder,
+html[data-theme="dark"] main section textarea::placeholder{color:#8194AF!important;opacity:1}
+html[data-theme="dark"] main section table tbody td{
+ background:#111D31!important;color:#E6EDF7!important;border-color:#263753!important
+}
+html[data-theme="dark"] main section table thead th{
+ background:#192943!important;color:#DCE9F8!important;border-color:#263753!important
+}
+/* Keep the special home dashboard dark in either mode, but ensure text contrast. */
+html[data-theme="light"] body,
+html[data-theme="light"] #app{background:#F4F7FB!important;color:#0F1B2D!important}
+html[data-theme="light"] header .hrow .t b,
+html[data-theme="light"] header .hrow .t #ptitle,
+html[data-theme="light"] main .sec,
+html[data-theme="light"] main .sec .sp,
+html[data-theme="light"] main section h1,
+html[data-theme="light"] main section h2,
+html[data-theme="light"] main section h3,
+html[data-theme="light"] main section h4,
+html[data-theme="light"] main section label{color:#0F1B2D!important}
+html[data-theme="light"] main section .help,
+html[data-theme="light"] main section .mut,
+html[data-theme="light"] main section .cs,
+html[data-theme="light"] main section .stat .l,
+html[data-theme="light"] main section .stat .s{color:#60738D!important}
+html[data-theme="light"] main section:not(#t-home){background:transparent!important;color:#0F1B2D!important}
+html[data-theme="light"] main section .card,
+html[data-theme="light"] main section .kpi,
+html[data-theme="light"] main section .mini,
+html[data-theme="light"] main section .chart,
+html[data-theme="light"] main section .sk,
+html[data-theme="light"] main section .ses,
+html[data-theme="light"] main section .urow,
+html[data-theme="light"] main section .sc,
+html[data-theme="light"] main section .tw,
+html[data-theme="light"] main section .bar,
+html[data-theme="light"] main section .oc{
+ background:#fff!important;color:#0F1B2D!important;border-color:#DCE4EF!important
+}
+html[data-theme="light"] main section input,
+html[data-theme="light"] main section select,
+html[data-theme="light"] main section textarea{
+ background:#F7F9FC!important;color:#0F1B2D!important;border-color:#DCE4EF!important
+}
+html[data-theme="light"] main section input::placeholder,
+html[data-theme="light"] main section textarea::placeholder{color:#7D8FA9!important;opacity:1}
+html[data-theme="light"] main section table tbody td{
+ background:#fff!important;color:#172A43!important;border-color:#E1E9F2!important
+}
+html[data-theme="light"] main section table thead th{
+ background:#F1F5FA!important;color:#4A5D78!important;border-color:#E1E9F2!important
+}
+/* Approved sales/subscription panels also follow the selected theme. */
+html[data-theme="light"] #t-sales,
+html[data-theme="light"] #t-sub{
+ color:#0F1B2D!important;background:
+ radial-gradient(ellipse at 8% 0%,rgba(0,181,205,.08),transparent 35%),
+ linear-gradient(155deg,#F7FAFE 0%,#EDF4FB 100%)!important;
+ border-color:#DCE4EF!important;box-shadow:0 10px 26px rgba(15,27,45,.08)!important
+}
+html[data-theme="light"] #t-sales .sec,
+html[data-theme="light"] #t-sales .sec .sp,
+html[data-theme="light"] #t-sub .sec,
+html[data-theme="light"] #t-sub .sec .sp{color:#0F1B2D!important}
+html[data-theme="light"] #t-sales .bar{
+ background:#fff!important;border-color:#DCE4EF!important;box-shadow:0 5px 15px rgba(15,27,45,.06)!important
+}
+html[data-theme="light"] #t-sales .bar select,
+html[data-theme="light"] #t-sales .bar input{
+ color:#10243D!important;background:#F7F9FC!important;border-color:#D5E0EC!important
+}
+html[data-theme="light"] #t-sales #saltot .card.stat{
+ color:#10243D!important;background:linear-gradient(150deg,#fff,#F1F6FC)!important;border-color:#DCE4EF!important
+}
+html[data-theme="light"] #t-sales #saltot .card.stat .l{color:#60738D!important}
+html[data-theme="light"] #t-sales #saltot .card.stat .s{color:#7D8FA9!important}
+html[data-theme="light"] #t-sales .tw{
+ background:#fff!important;border-color:#DCE4EF!important;box-shadow:0 6px 18px rgba(15,27,45,.07)!important
+}
+html[data-theme="light"] #t-sales table thead th{color:#4A5D78!important;background:#F1F5FA!important}
+html[data-theme="light"] #t-sales table tbody td{color:#10243D!important;background:#fff!important;border-color:#E1E9F2!important}
+html[data-theme="light"] #t-sales table tbody tr:nth-child(even) td{background:#F6F9FD!important}
+html[data-theme="light"] #t-sub #subcur>.card{color:#10243D!important;background:#fff!important;border-color:#DCE4EF!important}
+html[data-theme="light"] #t-sub #subcur>.card .help{color:#71869D!important}
+html[data-theme="light"] #t-sub #subcur>.card b{color:#10243D!important}
+html[data-theme="light"] #t-sub #subplans{background:linear-gradient(145deg,#F3F8FF,#E8F1FC)!important;border-color:#D4E2F1!important}
+html[data-theme="light"] #t-sub #subplans .sp2{color:#10233C!important;background:linear-gradient(150deg,#fff,#F1F6FF)!important;border-color:#CBDCED!important}
+html[data-theme="light"] #t-sub #subplans .sp2 h4{color:#10233C!important}
+html[data-theme="light"] #t-sub #subplans .sp2 .op{color:#526981!important;background:#F3F7FC!important;border-color:#D4E0EC!important}
+html[data-theme="light"] #t-sub #subplans .sp2 .op b{color:#10233C!important}
+html[data-theme="light"] #t-sub #subplans .sp2 .op.on{color:#08674F!important;background:#DDFFF2!important;border-color:#00B979!important}
+html[data-theme="light"] #t-sub #subplans .sp2 .op.on b{color:#07875E!important}
+html[data-theme="light"] #t-sub .tw{background:#fff!important;border-color:#DCE4EF!important}
+html[data-theme="light"] #t-sub table thead th{background:#F1F5FA!important;color:#4A5D78!important}
+html[data-theme="light"] #t-sub table tbody td{background:#fff!important;color:#172A43!important;border-color:#E1E9F2!important}
+

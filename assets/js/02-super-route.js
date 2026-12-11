@@ -1,0 +1,1 @@
+if(location.pathname.replace(/\/+$/,'')=='/super.html')window.__SUPER=1

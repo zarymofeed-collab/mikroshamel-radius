@@ -1,0 +1,60 @@
+
+/* ===== Final requested refinements: remove help copy + router hero ===== */
+/* In the troubleshooting section keep controls, status and headings only */
+#t-fix .help,
+#t-fix .fx p{display:none!important}
+#t-fix .card{padding-top:15px!important;padding-bottom:15px!important}
+#t-fix #cmdbtns{gap:9px!important;flex-wrap:wrap!important}
+#t-fix #cmdhist .row{padding:11px 0!important}
+#t-fix .fx-grid{gap:12px!important}
+#t-fix .fx h4{margin:0!important}
+/* Use the supplied router illustration in the dashboard greeting banner */
+#t-home>.sec:first-child{
+ min-height:108px!important;
+ padding:20px 132px 15px 140px!important;
+}
+#t-home>.sec:first-child:before{
+ content:""!important;
+ position:absolute!important;left:12px!important;right:auto!important;
+ top:50%!important;transform:translateY(-50%)!important;
+ width:126px!important;height:88px!important;
+ display:block!important;border-radius:0!important;
+ background-color:transparent!important;
+ background-image:url("../../router-illustration.png")!important;
+ background-repeat:no-repeat!important;
+ background-position:center!important;
+ background-size:contain!important;
+ filter:drop-shadow(0 8px 11px rgba(0,0,0,.28))!important;
+}
+#t-home>.sec:first-child:after{
+ right:128px!important;left:auto!important;
+}
+#t-home>.sec:first-child .sp{
+ right:128px!important;left:auto!important;
+}
+#t-home>.sec:first-child #upd{
+ left:12px!important;right:auto!important;bottom:8px!important;
+}
+@media(max-width:700px){
+ #t-home>.sec:first-child{
+  min-height:91px!important;padding:15px 96px 12px 100px!important;
+ }
+ #t-home>.sec:first-child:before{
+  left:5px!important;width:91px!important;height:69px!important;
+ }
+ #t-home>.sec:first-child:after{
+  right:91px!important;top:19px!important;font-size:14px!important;
+ }
+ #t-home>.sec:first-child .sp{
+  right:91px!important;top:47px!important;font-size:10px!important;
+ }
+ #t-home>.sec:first-child #upd{
+  left:6px!important;bottom:5px!important;font-size:9px!important;
+ }
+}
+@media(max-width:360px){
+ #t-home>.sec:first-child{padding-left:82px!important;padding-right:86px!important}
+ #t-home>.sec:first-child:before{width:77px!important;height:62px!important}
+ #t-home>.sec:first-child:after{right:83px!important;font-size:12px!important}
+ #t-home>.sec:first-child .sp{right:83px!important}
+}

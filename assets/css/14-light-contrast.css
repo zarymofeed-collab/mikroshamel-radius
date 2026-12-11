@@ -1,0 +1,83 @@
+
+
+/* FINAL CONTRAST HOTFIX — prevent dark-theme text colors leaking into light mode */
+html[data-theme="light"] #t-home{
+ color:#10243C!important;
+ background:linear-gradient(155deg,#F8FBFF 0%,#EDF4FA 55%,#F7FAFD 100%)!important;
+ border-color:#D7E1ED!important;
+}
+html[data-theme="light"] #t-home .sec:has(#upd){
+ background:linear-gradient(110deg,#EAF6F8,#F0F6FC)!important;
+ border-color:#C9E1EA!important;
+}
+html[data-theme="light"] #t-home .sec:has(#upd)::after{
+ color:#10243C!important;text-shadow:none!important;
+}
+html[data-theme="light"] #t-home .sec:has(#upd) .sp,
+html[data-theme="light"] #t-home .sec:has(#upd) #upd{
+ color:#536982!important;
+}
+/* Status tiles intentionally remain navy; their labels and status text stay white/teal */
+html[data-theme="light"] #t-home #sys .card{
+ background:linear-gradient(155deg,#102A47,#0B1D34)!important;
+ border-color:#315575!important;color:#F2F7FC!important;
+}
+html[data-theme="light"] #t-home #sys .card span:not(.dot){color:#C2D7E8!important}
+html[data-theme="light"] #t-home #sys .card b{color:#19D99D!important}
+/* KPI cards are light in light mode, so force dark readable typography */
+html[data-theme="light"] #t-home .kpi,
+html[data-theme="light"] #t-home .kpi.k1,
+html[data-theme="light"] #t-home .kpi.k2,
+html[data-theme="light"] #t-home .kpi.k3,
+html[data-theme="light"] #t-home .kpi.k4{
+ background:linear-gradient(145deg,#FFFFFF,#F2F7FC)!important;
+ border:1px solid #D5E1ED!important;
+ color:#10243C!important;
+ box-shadow:0 8px 20px rgba(20,48,78,.08)!important;
+}
+html[data-theme="light"] #t-home .kpi span,
+html[data-theme="light"] #t-home .kpi small,
+html[data-theme="light"] #t-home .kpi .l,
+html[data-theme="light"] #t-home .kpi .s{
+ color:#536982!important;
+}
+html[data-theme="light"] #t-home .kpi b{
+ color:#10243C!important;text-shadow:none!important;
+}
+html[data-theme="light"] #t-home .kpi.k1 b{color:#087F72!important}
+html[data-theme="light"] #t-home .kpi.k2 b{color:#1E6BC6!important}
+html[data-theme="light"] #t-home .kpi.k3 b{color:#6744B5!important}
+html[data-theme="light"] #t-home .kpi.k4 b{color:#A35A18!important}
+/* Chart and latest-activity cards */
+html[data-theme="light"] #t-home .chart,
+html[data-theme="light"] #t-home .mini{
+ background:#FFFFFF!important;border:1px solid #D7E1ED!important;
+ color:#10243C!important;box-shadow:0 8px 20px rgba(20,48,78,.07)!important;
+}
+html[data-theme="light"] #t-home .chart h4,
+html[data-theme="light"] #t-home .mini .mh b,
+html[data-theme="light"] #t-home .mi .a b{color:#10243C!important}
+html[data-theme="light"] #t-home .chart .cs,
+html[data-theme="light"] #t-home .leg,
+html[data-theme="light"] #t-home .mi .a span,
+html[data-theme="light"] #t-home .mi .r{color:#536982!important}
+html[data-theme="light"] #t-home .chart svg text{fill:#536982!important}
+html[data-theme="light"] #t-home>.sec:not(:has(#upd)){color:#10243C!important}
+/* Fix light-mode labels/text in the users list and its summary counters */
+html[data-theme="light"] #t-cards,
+html[data-theme="light"] #t-cards .sec,
+html[data-theme="light"] #t-cards .sec .sp{color:#10243C!important}
+html[data-theme="light"] #t-cards .urow{background:#FFFFFF!important;color:#10243C!important}
+html[data-theme="light"] #t-cards .ui b{color:#078FBD!important}
+html[data-theme="light"] #t-cards .ui .nt{color:#A87410!important}
+html[data-theme="light"] #t-cards .ui .lf{color:#087F61!important}
+html[data-theme="light"] #t-cards .um2{color:#536982!important}
+html[data-theme="light"] #t-cards .schips>*{color:#536982!important}
+html[data-theme="light"] #t-cards .schips b{color:#10243C!important}
+/* Ensure ordinary content inherits the correct foreground in every light section */
+html[data-theme="light"] main section .help,
+html[data-theme="light"] main section .mut,
+html[data-theme="light"] main section .cs{color:#536982!important}
+html[data-theme="light"] main section .sec,
+html[data-theme="light"] main section .sec .sp{color:#10243C!important}
+

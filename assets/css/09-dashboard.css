@@ -1,0 +1,115 @@
+
+/* ===== Final mobile dashboard visual correction ===== */
+#t-home{
+ box-sizing:border-box!important;padding:14px!important;border-radius:22px!important;
+ color:#edf7ff!important;background:
+ radial-gradient(ellipse at 88% 0%,rgba(0,190,185,.20),transparent 35%),
+ radial-gradient(ellipse at 8% 55%,rgba(0,105,185,.16),transparent 40%),
+ linear-gradient(155deg,#061a32 0%,#0b2442 56%,#07182e 100%)!important;
+ border:1px solid rgba(70,157,207,.24)!important;
+ box-shadow:0 14px 34px rgba(4,20,41,.20)!important
+}
+#t-home>.sec:first-child{
+ position:relative!important;display:block!important;box-sizing:border-box!important;
+ min-height:106px!important;margin:0 0 12px!important;padding:22px 132px 15px 14px!important;
+ border:1px solid rgba(31,186,205,.43)!important;border-radius:18px!important;overflow:hidden!important;
+ background:radial-gradient(ellipse at 0% 100%,rgba(0,208,179,.26),transparent 52%),
+ linear-gradient(105deg,#104568 0%,#0b2b4d 58%,#092440 100%)!important
+}
+#t-home>.sec:first-child:before{
+ content:"📡"!important;position:absolute!important;right:17px!important;top:50%!important;
+ transform:translateY(-50%)!important;width:96px!important;height:76px!important;
+ display:grid!important;place-items:center!important;font-size:55px!important;
+ border-radius:16px!important;background:linear-gradient(135deg,rgba(0,214,177,.18),rgba(24,146,224,.18))!important;
+ filter:drop-shadow(0 8px 10px rgba(0,0,0,.25))!important
+}
+#t-home>.sec:first-child:after{
+ content:"مرحباً بك، مدير الشبكة"!important;position:absolute!important;
+ right:128px!important;top:24px!important;color:#fff!important;
+ font-size:18px!important;font-weight:900!important;line-height:1.5!important
+}
+#t-home>.sec:first-child .sp{
+ position:absolute!important;right:128px!important;top:58px!important;
+ color:#b6d3e8!important;font-size:11px!important;font-weight:600!important
+}
+#t-home>.sec:first-child #upd{
+ position:absolute!important;left:12px!important;bottom:10px!important;
+ color:#a4c5dc!important;font-size:10px!important
+}
+#t-home #sys{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:9px!important;margin:0 0 11px!important;padding:0!important;
+ background:transparent!important;border:0!important;box-shadow:none!important
+}
+#t-home #sys>.card:nth-child(n+4){display:none!important}
+#t-home #sys>.card{
+ box-sizing:border-box!important;min-width:0!important;min-height:91px!important;
+ padding:11px 9px!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;gap:6px!important;
+ text-align:center!important;border-radius:15px!important;
+ background:linear-gradient(155deg,#102c4a,#0a1d34)!important;
+ border:1px solid rgba(111,171,214,.27)!important;
+ box-shadow:0 7px 17px rgba(0,0,0,.17)!important
+}
+#t-home #sys>.card .l{display:flex!important;align-items:center!important;gap:7px!important;
+ color:#b8cfe1!important;font-size:11px!important;white-space:normal!important}
+#t-home #sys>.card .v{color:#12dc9a!important;font-size:16px!important;font-weight:900!important}
+#t-home #sys>.card .s{display:none!important}
+#t-home #sys>.card .dot{width:10px!important;height:10px!important;min-width:10px!important;
+ box-shadow:0 0 0 4px rgba(13,210,151,.12)!important}
+#t-home .kpis{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:10px!important;margin-top:10px!important
+}
+#t-home .kpi{
+ box-sizing:border-box!important;position:relative!important;min-width:0!important;
+ min-height:100px!important;padding:13px!important;overflow:hidden!important;
+ border-radius:16px!important;color:#fff!important;
+ border:1px solid rgba(111,171,214,.28)!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.17)!important
+}
+#t-home .kpi:before{display:none!important}
+#t-home .kpi.k1{background:linear-gradient(135deg,#087f72,#075b61)!important}
+#t-home .kpi.k2{background:linear-gradient(135deg,#16558f,#103b68)!important}
+#t-home .kpi.k3{background:linear-gradient(135deg,#6744b5,#442e80)!important}
+#t-home .kpi.k4{background:linear-gradient(135deg,#96521a,#673a24)!important}
+#t-home .kpi span,#t-home .kpi small{color:#d7eafa!important}
+#t-home .kpi b{display:block!important;color:#fff!important;font-size:25px!important;font-weight:900!important}
+#t-home .charts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+#t-home .chart{
+ box-sizing:border-box!important;min-width:0!important;padding:14px!important;
+ border-radius:17px!important;background:linear-gradient(150deg,#102b49,#091d34)!important;
+ border:1px solid rgba(105,165,208,.27)!important;
+ box-shadow:0 8px 21px rgba(0,0,0,.17)!important;color:#eff7ff!important
+}
+#t-home .chart h4{color:#f2f8ff!important;font-size:15px!important;font-weight:900!important}
+#t-home .chart .cs,#t-home .leg{color:#a9c3d8!important}
+#t-home .chart svg text{fill:#a9c3d8!important}
+#t-home .mini{background:linear-gradient(150deg,#102b49,#091d34)!important;
+ color:#edf7ff!important;border-color:rgba(105,165,208,.24)!important}
+#t-home .mini .mh b{color:#f2f8ff!important}
+#t-home .mi{border-color:rgba(160,190,220,.15)!important}
+#t-home .mi .a span,#t-home .mi .r{color:#a9c3d8!important}
+#t-home>.sec:not(:first-child){color:#eff7ff!important}
+/* Remove raw internal service-state strings from command history rows only */
+#cmdhist .mut.ltr{display:none!important}
+/* Smaller phones */
+@media(max-width:700px){
+ #t-home{padding:10px!important;border-radius:17px!important}
+ #t-home>.sec:first-child{min-height:88px!important;padding:16px 95px 12px 9px!important}
+ #t-home>.sec:first-child:before{right:8px!important;width:72px!important;height:62px!important;font-size:42px!important}
+ #t-home>.sec:first-child:after{right:88px!important;top:20px!important;font-size:14px!important}
+ #t-home>.sec:first-child .sp{right:88px!important;top:48px!important;font-size:10px!important}
+ #t-home #sys{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #t-home #sys>.card{min-height:80px!important;padding:7px 4px!important}
+ #t-home #sys>.card .l{font-size:9px!important;gap:4px!important}
+ #t-home #sys>.card .v{font-size:13px!important}
+ #t-home .kpi{min-height:90px!important;padding:10px!important}
+ #t-home .kpi b{font-size:22px!important}
+ #t-home .chart{padding:11px!important}
+}
+@media(max-width:360px){
+ #t-home>.sec:first-child:after{font-size:12px!important}
+ #t-home #sys>.card .l{font-size:8px!important}
+ #t-home .kpi b{font-size:19px!important}
+}

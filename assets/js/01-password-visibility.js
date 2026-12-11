@@ -1,0 +1,1 @@
+(function(){var b=document.getElementById('lpeye'),i=document.getElementById('lp');if(b&&i)b.onclick=function(){var v=i.type==='password';i.type=v?'text':'password';b.title=v?'إخفاء كلمة المرور':'إظهار كلمة المرور';b.style.color=v?'var(--teal)':''}})();

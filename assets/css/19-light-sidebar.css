@@ -1,0 +1,27 @@
+
+/* Light theme: convert the complete mobile/desktop sidebar instead of leaving dark surfaces. */
+html[data-theme="light"] body #side{
+  background:linear-gradient(180deg,#FFFFFF 0%,#F2F6FC 52%,#EAF1F9 100%)!important;
+  color:#18324D!important;border-left:1px solid #D4E0EC!important;
+  box-shadow:-10px 0 34px rgba(25,55,85,.12)!important;
+}
+html[data-theme="light"] body #side:before{opacity:.06!important}
+html[data-theme="light"] body #side .sb-top>div:nth-child(2) b{color:#102A43!important}
+html[data-theme="light"] body #side .sb-top>div:nth-child(2) span{color:#68819A!important}
+html[data-theme="light"] body #side .sb-x{background:#EDF3F9!important;border-color:#D4E0EC!important;color:#294761!important}
+html[data-theme="light"] body #side .sb-user{background:#FFFFFF!important;border-color:#D7E2ED!important;box-shadow:0 3px 12px rgba(24,50,77,.06)!important}
+html[data-theme="light"] body #side .sb-user b{color:#17324D!important}
+html[data-theme="light"] body #side .sb-user span{color:#A66B08!important}
+html[data-theme="light"] body #side .sb-g{color:#71869B!important}
+html[data-theme="light"] body #side #nav a{color:#29445E!important;background:transparent!important;border-color:transparent!important}
+html[data-theme="light"] body #side #nav a:hover{background:#E7F0F8!important;border-color:#D5E3EF!important}
+html[data-theme="light"] body #side #nav a .ic{color:#52718D!important;background:#E5EDF5!important}
+html[data-theme="light"] body #side #nav a.on{background:linear-gradient(90deg,#18C987,#0FAE9B)!important;color:#063B31!important;border-color:#0DBB8A!important;box-shadow:0 5px 14px rgba(13,185,133,.18)!important}
+html[data-theme="light"] body #side #nav a.on .ic{color:#064B3C!important;background:rgba(255,255,255,.45)!important}
+html[data-theme="light"] body #side .sb-st{background:#FFFFFF!important;border:1px solid #CBD9E7!important;box-shadow:0 3px 12px rgba(24,50,77,.07)!important}
+html[data-theme="light"] body #side .sb-st .r{color:#526B83!important}
+html[data-theme="light"] body #side .sb-st .r b{color:#17324D!important}
+html[data-theme="light"] body #side .sb-inst{color:#FFFFFF!important}
+html[data-theme="light"] body #side .sb-out{background:#FFF1F3!important;border-color:#F3C5CE!important;color:#C13E58!important}
+html[data-theme="light"] body #side #nav{scrollbar-color:#B8C9D9 transparent}
+html[data-theme="light"] body #side #nav::-webkit-scrollbar-thumb{background:#B8C9D9!important}

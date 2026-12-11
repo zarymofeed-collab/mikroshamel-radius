@@ -1,0 +1,68 @@
+
+/* Light theme contrast repair: dashboard panels, headings, descriptions, labels, icons and activity rows. */
+html[data-theme="light"] #nd .pn,
+html[data-theme="light"] #nd .pn *:not(.nok):not(.nbad):not(.nok *):not(.nbad *),
+html[data-theme="light"] #nd .pn h4,
+html[data-theme="light"] #nd .pn .rt,
+html[data-theme="light"] #nd .pn .rt b,
+html[data-theme="light"] #nd .pn .svc b,
+html[data-theme="light"] #nd .pn .op span,
+html[data-theme="light"] #nd .pn .op small {
+  color:#172A43 !important;
+  -webkit-text-fill-color:#172A43 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+html[data-theme="light"] #nd .pn {
+  background:linear-gradient(180deg,#FFFFFF 0%,#F7FAFE 100%) !important;
+  border:1px solid #D7E2EE !important;
+  box-shadow:0 6px 18px rgba(15,27,45,.08) !important;
+}
+html[data-theme="light"] #nd .pn h4 svg,
+html[data-theme="light"] #nd .pn .svc svg,
+html[data-theme="light"] #nd .pn .rt svg {
+  color:#0B9B78 !important;
+  stroke:currentColor !important;
+}
+html[data-theme="light"] #nd .pn .svc {
+  border-bottom-color:#E3EAF2 !important;
+}
+html[data-theme="light"] #nd .pn .svc svg { color:#3676A8 !important; }
+html[data-theme="light"] #nd .pn .nok,
+html[data-theme="light"] #nd .pn .nok *,
+html[data-theme="light"] #nd .pn .nbad,
+html[data-theme="light"] #nd .pn .nbad * {
+  -webkit-text-fill-color:currentColor !important;
+}
+html[data-theme="light"] #nd .pn .nok { color:#07875E !important; }
+html[data-theme="light"] #nd .pn .nbad { color:#C23A50 !important; }
+html[data-theme="light"] #nd .pn .g div {
+  background:#EEF4FA !important;
+  border:1px solid #DCE6F0 !important;
+}
+html[data-theme="light"] #nd .pn .g div small {
+  color:#526981 !important; -webkit-text-fill-color:#526981 !important;
+}
+html[data-theme="light"] #nd .pn .g div b {
+  color:#172A43 !important; -webkit-text-fill-color:#172A43 !important;
+}
+html[data-theme="light"] #nd .pn .rt b { color:#172A43 !important; }
+html[data-theme="light"] #nd .pn .op { border-bottom-color:#E3EAF2 !important; }
+html[data-theme="light"] #nd .pn .op small { color:#60738D !important; -webkit-text-fill-color:#60738D !important; }
+html[data-theme="light"] #nd .pn .tw {
+  background:#FFFFFF !important; border-color:#D7E2EE !important;
+}
+html[data-theme="light"] #nd .pn table th {
+  background:#EAF1F8 !important; color:#40566F !important; -webkit-text-fill-color:#40566F !important;
+}
+html[data-theme="light"] #nd .pn table td {
+  background:#FFFFFF !important; color:#263B53 !important; -webkit-text-fill-color:#263B53 !important;
+  border-color:#E3EAF2 !important;
+}
+html[data-theme="light"] #nd .pn table tr:nth-child(even) td { background:#F7FAFD !important; }
+html[data-theme="light"] #nd .pn table .pl { color:#176B9A !important; -webkit-text-fill-color:#176B9A !important; }
+html[data-theme="light"] #nd .pn table .on { color:#07875E !important; -webkit-text-fill-color:#07875E !important; }
+html[data-theme="light"] #nd .pn .chart svg text,
+html[data-theme="light"] #nd .pn svg text { fill:#60738D !important; }
+html[data-theme="light"] #nd .pn .leg { color:#526981 !important; }
+html[data-theme="light"] #nd .pn .leg span { color:#526981 !important; -webkit-text-fill-color:#526981 !important; }

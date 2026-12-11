@@ -1,0 +1,60 @@
+
+/* ═══ v4: تنظيم الصفحات + بطاقة المتصلين الجديدة + تجاوب كامل ═══ */
+@media screen{
+main section{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.sec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.sec .sp{font-size:20px;font-weight:800}
+/* شريط البحث والفلاتر */
+.bar{display:flex!important;flex-wrap:wrap;gap:8px!important;align-items:stretch;
+  background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px;margin-bottom:12px;box-shadow:var(--sh-sm)}
+.bar input,.bar select{height:44px;margin:0;width:auto}
+.bar input{flex:2 1 240px}.bar select{flex:1 1 150px}.bar .btn{flex:0 0 auto}
+.bar .btn{height:44px;min-width:96px}
+/* ملخص المتصلين */
+.ssum{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin-bottom:14px!important}
+.sk{position:relative;overflow:hidden;border-radius:16px!important;padding:14px 16px!important;box-shadow:var(--sh-sm)}
+.sk:after{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--text);opacity:.25}
+.sk.t:after{background:var(--teal);opacity:1}.sk.b:after{background:var(--blue);opacity:1}.sk.g:after{background:var(--gold);opacity:1}
+.sk b{font-size:24px!important;font-weight:800;line-height:1.2}
+/* بطاقة المتصل */
+.sgrid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))!important;gap:12px!important}
+.sc2{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;cursor:pointer;box-shadow:var(--sh-sm);
+  transition:transform .15s,border-color .15s,box-shadow .15s;position:relative;overflow:hidden}
+.sc2:before{content:'';position:absolute;inset-inline-start:0;top:14px;bottom:14px;width:4px;border-radius:4px;background:var(--teal)}
+.sc2.stale:before{background:var(--gold)}
+.sc2:hover{transform:translateY(-2px);border-color:var(--teal);box-shadow:var(--sh)}
+.sc2-top{display:flex;align-items:center;gap:10px}
+.sc2-av{flex:none;width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;
+  background:linear-gradient(135deg,rgba(25,195,160,.18),rgba(60,155,255,.18));color:var(--teal)}
+.sc2-id{flex:1;min-width:0}
+.sc2-id b{display:block;font-size:18px;font-weight:800;color:var(--text);letter-spacing:.3px}
+.sc2-id small{display:block;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc2-st{flex:none;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.sc2-st:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}
+.sc2-st.ok{color:var(--green);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.sc2-st.w{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.sc2-meta{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+.sc2-meta .m{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--hi);color:var(--dim);border:1px solid var(--border)}
+.sc2-meta .m.bad{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.sc2-meta .m.gd{color:var(--green)}
+.sc2-io{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.sc2-io div{background:var(--hi);border-radius:12px;padding:8px 6px;text-align:center;min-width:0}
+.sc2-io span{display:block;font-size:11px;color:var(--faint);white-space:nowrap}
+.sc2-io b{display:block;font-size:13px;font-weight:800;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc2-io div:nth-child(1) b{color:var(--teal)}.sc2-io div:nth-child(2) b{color:var(--blue)}.sc2-io div:nth-child(3) b{color:var(--gold)}
+.sc2 .sc-x{margin-top:10px}.sc2 .sc-a{margin-top:10px}
+/* بطاقات الحل */
+#t-fix .card.fx{border-radius:16px}
+/* جداول وبطاقات عامة */
+.card{border-radius:18px}
+@media (max-width:700px){
+  main{padding-inline:12px!important}
+  .bar input{flex:1 1 100%}.bar select{flex:1 1 40%}.bar .btn{flex:1 1 100%}
+  .ssum{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .sk b{font-size:20px!important}
+  .sgrid{grid-template-columns:1fr!important}
+  .sec .sp{font-size:18px}
+  .sc2-io{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+}

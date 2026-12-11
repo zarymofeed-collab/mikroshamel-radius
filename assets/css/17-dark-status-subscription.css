@@ -1,0 +1,80 @@
+
+/* Dark theme: status cards must never inherit light-theme text/surfaces. */
+html[data-theme="dark"] #t-home .stbar .card.stat,
+html[data-theme="dark"] #t-home .stbar .card.stat .l,
+html[data-theme="dark"] #t-home .stbar .card.stat .v,
+html[data-theme="dark"] #t-home .stbar .card.stat .s{
+  background:#0B2943!important;
+  color:#EAF3FC!important;
+  border-color:#285273!important;
+  -webkit-text-fill-color:currentColor!important;
+  opacity:1!important;
+  visibility:visible!important;
+}
+html[data-theme="dark"] #t-home .stbar .card.stat .l,
+html[data-theme="dark"] #t-home .stbar .card.stat .s{
+  color:#B8CDE0!important;
+  -webkit-text-fill-color:#B8CDE0!important;
+}
+html[data-theme="dark"] #t-home .stbar .card.stat:has(.dot.ok) .v{
+  color:#19D6A0!important;-webkit-text-fill-color:#19D6A0!important;
+}
+html[data-theme="dark"] #t-home .stbar .card.stat:has(.dot.bad) .v{
+  color:#FF7585!important;-webkit-text-fill-color:#FF7585!important;
+}
+html[data-theme="dark"] #t-home .stbar .card.stat:has(.dot.off) .v{
+  color:#D3DFEC!important;-webkit-text-fill-color:#D3DFEC!important;
+}
+
+/* Sidebar service status: readable in dark mode, including bold status values. */
+html[data-theme="dark"] .sb-st,
+html[data-theme="dark"] .sb-st .r{
+  color:#B8CDE0!important;
+}
+html[data-theme="dark"] .sb-st .r b{
+  color:#19D6A0!important;
+  -webkit-text-fill-color:#19D6A0!important;
+}
+
+/* Subscription "Your requests" table: override mobile card rules that left white cells. */
+html[data-theme="dark"] #t-sub .tw,
+html[data-theme="dark"] #t-sub .tw table,
+html[data-theme="dark"] #t-sub .tw tbody,
+html[data-theme="dark"] #t-sub .tw tr{
+  background:#0D1A2D!important;
+  color:#EAF3FC!important;
+  border-color:#29415F!important;
+}
+html[data-theme="dark"] #t-sub .tw tr{
+  border:1px solid #29415F!important;
+  box-shadow:0 5px 16px rgba(0,0,0,.20)!important;
+}
+html[data-theme="dark"] #t-sub .tw td,
+html[data-theme="dark"] #t-sub .tw tbody td,
+html[data-theme="dark"] #t-sub .tw tr:nth-child(even) td,
+html[data-theme="dark"] #t-sub .tw tr:nth-child(odd) td{
+  background:#10233A!important;
+  color:#EAF3FC!important;
+  border-color:#29415F!important;
+  -webkit-text-fill-color:#EAF3FC!important;
+}
+html[data-theme="dark"] #t-sub .tw td:before{
+  color:#9FB6CE!important;
+  -webkit-text-fill-color:#9FB6CE!important;
+}
+html[data-theme="dark"] #t-sub .tw thead th{
+  background:#192D47!important;
+  color:#EAF3FC!important;
+  border-color:#29415F!important;
+  -webkit-text-fill-color:#EAF3FC!important;
+}
+
+/* Keep table status labels distinct without depending on inherited foreground. */
+html[data-theme="dark"] #t-sub .tw td .ok,
+html[data-theme="dark"] #t-sub .tw td .success{
+  color:#19D6A0!important;-webkit-text-fill-color:#19D6A0!important;
+}
+html[data-theme="dark"] #t-sub .tw td .bad,
+html[data-theme="dark"] #t-sub .tw td .danger{
+  color:#FF8290!important;-webkit-text-fill-color:#FF8290!important;
+}

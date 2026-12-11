@@ -1,0 +1,254 @@
+
+
+/* =========================================================
+   FINAL THEME NORMALIZATION — all sections + responsive sales
+   Colors are driven by html[data-theme] across every section.
+   ========================================================= */
+html[data-theme="dark"]{
+ --bg:#081426;--card:#101F33;--card2:#14263D;--hi:#1A2D46;
+ --border:#2B405C;--div:#263A55;--text:#EAF2FC;--dim:#B4C4D8;--faint:#8EA3BD;
+ --teal:#18C9A5;--teal2:#0E9B83;--blue:#4BA8F5;--green:#28C985;
+ --red:#FF7185;--gold:#F1C15B;--sh-sm:0 2px 8px rgba(0,0,0,.22),0 6px 18px rgba(0,0,0,.14);
+ --sh:0 12px 32px rgba(0,0,0,.25)
+}
+html[data-theme="light"]{
+ --bg:#F2F6FB;--card:#FFFFFF;--card2:#F8FAFD;--hi:#EDF3F9;
+ --border:#D7E1ED;--div:#E3EAF2;--text:#10243C;--dim:#536982;--faint:#8194AA;
+ --teal:#0FA584;--teal2:#087E6A;--blue:#2477D9;--green:#159B62;
+ --red:#D9465C;--gold:#B7840F;--sh-sm:0 2px 8px rgba(20,48,78,.06),0 6px 18px rgba(20,48,78,.05);
+ --sh:0 12px 30px rgba(20,48,78,.09)
+}
+html[data-theme="dark"] body{
+ background:radial-gradient(900px 520px at 100% -10%,rgba(35,104,166,.13),transparent 60%),#081426!important;
+ color:var(--text)!important
+}
+html[data-theme="light"] body{
+ background:radial-gradient(900px 520px at 100% -10%,rgba(36,119,217,.06),transparent 60%),#F2F6FB!important;
+ color:var(--text)!important
+}
+/* Header, section headings, navigation labels and all general text */
+html[data-theme="dark"] header,html[data-theme="dark"] .hrow{
+ background:rgba(12,25,43,.96)!important;border-color:var(--border)!important;color:var(--text)!important
+}
+html[data-theme="light"] header,html[data-theme="light"] .hrow{
+ background:rgba(255,255,255,.96)!important;border-color:var(--border)!important;color:var(--text)!important
+}
+html[data-theme="dark"] .hrow .t b,html[data-theme="dark"] #ptitle,
+html[data-theme="dark"] main section,html[data-theme="dark"] main section .sec,
+html[data-theme="dark"] main section .sec .sp,
+html[data-theme="dark"] main section h1,html[data-theme="dark"] main section h2,
+html[data-theme="dark"] main section h3,html[data-theme="dark"] main section h4,
+html[data-theme="dark"] main section label{color:var(--text)!important}
+html[data-theme="light"] .hrow .t b,html[data-theme="light"] #ptitle,
+html[data-theme="light"] main section,html[data-theme="light"] main section .sec,
+html[data-theme="light"] main section .sec .sp,
+html[data-theme="light"] main section h1,html[data-theme="light"] main section h2,
+html[data-theme="light"] main section h3,html[data-theme="light"] main section h4,
+html[data-theme="light"] main section label{color:var(--text)!important}
+html[data-theme="dark"] main section .help,html[data-theme="dark"] main section .mut,
+html[data-theme="dark"] main section .cs,html[data-theme="dark"] main section .stat .l,
+html[data-theme="dark"] main section .stat .s,html[data-theme="dark"] main section .mh span{
+ color:var(--dim)!important
+}
+html[data-theme="light"] main section .help,html[data-theme="light"] main section .mut,
+html[data-theme="light"] main section .cs,html[data-theme="light"] main section .stat .l,
+html[data-theme="light"] main section .stat .s,html[data-theme="light"] main section .mh span{
+ color:var(--dim)!important
+}
+/* Shared surfaces throughout every tab */
+html[data-theme="dark"] main section .card,
+html[data-theme="dark"] main section .tw,
+html[data-theme="dark"] main section .bar,
+html[data-theme="dark"] main section .ulist,
+html[data-theme="dark"] main section .urow,
+html[data-theme="dark"] main section .sk,
+html[data-theme="dark"] main section .ses,
+html[data-theme="dark"] main section .sc,
+html[data-theme="dark"] main section .oc,
+html[data-theme="dark"] main section .mbox,
+html[data-theme="dark"] main section .mini,
+html[data-theme="dark"] main section .chart,
+html[data-theme="dark"] main section .net,
+html[data-theme="dark"] main section .kv div{
+ background-color:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important
+}
+html[data-theme="light"] main section .card,
+html[data-theme="light"] main section .tw,
+html[data-theme="light"] main section .bar,
+html[data-theme="light"] main section .ulist,
+html[data-theme="light"] main section .urow,
+html[data-theme="light"] main section .sk,
+html[data-theme="light"] main section .ses,
+html[data-theme="light"] main section .sc,
+html[data-theme="light"] main section .oc,
+html[data-theme="light"] main section .mbox,
+html[data-theme="light"] main section .mini,
+html[data-theme="light"] main section .chart,
+html[data-theme="light"] main section .net,
+html[data-theme="light"] main section .kv div{
+ background-color:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important
+}
+html[data-theme="dark"] main section .urow:hover,
+html[data-theme="dark"] main section .urow.sel{background:#18334D!important}
+html[data-theme="light"] main section .urow:hover{background:#F1F6FC!important}
+html[data-theme="dark"] main section .kv span{color:var(--dim)!important}
+html[data-theme="light"] main section .kv span{color:var(--dim)!important}
+/* All fields and placeholders */
+html[data-theme="dark"] main section input,
+html[data-theme="dark"] main section select,
+html[data-theme="dark"] main section textarea,
+html[data-theme="dark"] .mbox input,
+html[data-theme="dark"] .mbox select,
+html[data-theme="dark"] .mbox textarea{
+ background:#0C1B30!important;color:var(--text)!important;border-color:var(--border)!important
+}
+html[data-theme="light"] main section input,
+html[data-theme="light"] main section select,
+html[data-theme="light"] main section textarea,
+html[data-theme="light"] .mbox input,
+html[data-theme="light"] .mbox select,
+html[data-theme="light"] .mbox textarea{
+ background:#F8FAFD!important;color:var(--text)!important;border-color:var(--border)!important
+}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8EA3BD!important;opacity:1}
+html[data-theme="light"] input::placeholder,html[data-theme="light"] textarea::placeholder{color:#8194AA!important;opacity:1}
+html[data-theme="dark"] select option{background:#101F33!important;color:#EAF2FC!important}
+html[data-theme="light"] select option{background:#fff!important;color:#10243C!important}
+/* Tables and mobile list rows: every section uses the same palette */
+html[data-theme="dark"] main section table tbody td{
+ background:#101F33!important;color:#EAF2FC!important;border-color:#263A55!important
+}
+html[data-theme="dark"] main section table thead th{
+ background:#18334F!important;color:#DCEBFA!important;border-color:#2B405C!important
+}
+html[data-theme="dark"] main section table tbody tr:nth-child(even) td{background:#14263D!important}
+html[data-theme="dark"] main section .tw tr{background:#101F33!important;border-color:#2B405C!important}
+html[data-theme="light"] main section table tbody td{
+ background:#fff!important;color:#10243C!important;border-color:#E3EAF2!important
+}
+html[data-theme="light"] main section table thead th{
+ background:#F0F5FA!important;color:#536982!important;border-color:#D7E1ED!important
+}
+html[data-theme="light"] main section table tbody tr:nth-child(even) td{background:#F7FAFD!important}
+html[data-theme="light"] main section .tw tr{background:#fff!important;border-color:#D7E1ED!important}
+html[data-theme="dark"] main section .tw td:before{color:#91A8C1!important}
+html[data-theme="light"] main section .tw td:before{color:#8194AA!important}
+/* Status pills retain semantic colors but keep contrast in both modes */
+html[data-theme="dark"] .p-ok{background:#123D35!important;color:#6DE0A6!important}
+html[data-theme="dark"] .p-bad{background:#482331!important;color:#FF9AAA!important}
+html[data-theme="dark"] .p-warn{background:#49391D!important;color:#F6D27C!important}
+html[data-theme="dark"] .p-off{background:#27364B!important;color:#C2D0E0!important}
+html[data-theme="dark"] .p-or{background:#4B301F!important;color:#FFC18C!important}
+html[data-theme="light"] .p-ok{background:#DFF2E5!important;color:#147A47!important}
+html[data-theme="light"] .p-bad{background:#FBE3E6!important;color:#C23A50!important}
+html[data-theme="light"] .p-warn{background:#F7ECD8!important;color:#94690A!important}
+html[data-theme="light"] .p-off{background:#E9EEF4!important;color:#5A6D88!important}
+html[data-theme="light"] .p-or{background:#FDEBDC!important;color:#C9631A!important}
+/* Dashboard: allow its main canvas and cards to follow the chosen theme too */
+html[data-theme="light"] #t-home{
+ background:radial-gradient(ellipse at 92% 3%,rgba(0,173,190,.07),transparent 34%),linear-gradient(155deg,#F7FAFE,#EAF1F8)!important;
+ color:#10243C!important;border-color:#D7E1ED!important;box-shadow:0 10px 28px rgba(20,48,78,.08)!important
+}
+html[data-theme="light"] #t-home .sec:has(#upd){
+ background:linear-gradient(110deg,#E5F5F7,#EAF2FC)!important;border-color:#C9E1EA!important
+}
+html[data-theme="light"] #t-home .sec:has(#upd) .sp{color:#10243C!important}
+html[data-theme="light"] #t-home .sec:has(#upd) #upd{color:#536982!important}
+html[data-theme="light"] #t-home .stbar .card,
+html[data-theme="light"] #t-home .chart,
+html[data-theme="light"] #t-home .mini,
+html[data-theme="light"] #t-home .kpi{
+ background:#fff!important;color:#10243C!important;border-color:#D7E1ED!important
+}
+html[data-theme="light"] #t-home .chart h4,
+html[data-theme="light"] #t-home .mini .mh b{color:#10243C!important}
+html[data-theme="light"] #t-home .chart .cs,
+html[data-theme="light"] #t-home .leg{color:#536982!important}
+/* Dark dashboard stays deep navy, with legible text */
+html[data-theme="dark"] #t-home .sec:has(#upd) .sp,
+html[data-theme="dark"] #t-home .chart h4,
+html[data-theme="dark"] #t-home .mini .mh b{color:#EAF2FC!important}
+/* Sales panel: remove hard-coded dark/light colors and use theme variables */
+html[data-theme="dark"] #t-sales,html[data-theme="dark"] #t-sub{
+ color:var(--text)!important;background:linear-gradient(155deg,#071A31,#0B2848 55%,#07182D)!important;border-color:#244766!important
+}
+html[data-theme="light"] #t-sales,html[data-theme="light"] #t-sub{
+ color:var(--text)!important;background:linear-gradient(155deg,#F8FBFF,#EAF2FA)!important;border-color:#D7E1ED!important;box-shadow:0 10px 26px rgba(20,48,78,.08)!important
+}
+html[data-theme="dark"] #t-sales .sec,html[data-theme="dark"] #t-sales .sec .sp,
+html[data-theme="dark"] #t-sub .sec,html[data-theme="dark"] #t-sub .sec .sp{color:#EAF2FC!important}
+html[data-theme="light"] #t-sales .sec,html[data-theme="light"] #t-sales .sec .sp,
+html[data-theme="light"] #t-sub .sec,html[data-theme="light"] #t-sub .sec .sp{color:#10243C!important}
+html[data-theme="dark"] #t-sales .bar{background:#10243B!important;border-color:#345575!important}
+html[data-theme="dark"] #t-sales .bar select,html[data-theme="dark"] #t-sales .bar input{background:#0B1D33!important;color:#EAF2FC!important;border-color:#355778!important}
+html[data-theme="light"] #t-sales .bar{background:#fff!important;border-color:#D7E1ED!important}
+html[data-theme="light"] #t-sales .bar select,html[data-theme="light"] #t-sales .bar input{background:#F8FAFD!important;color:#10243C!important;border-color:#D7E1ED!important}
+html[data-theme="dark"] #t-sales #saltot .card.stat{background:linear-gradient(150deg,#102F50,#0A2340)!important;color:#F6FBFF!important;border-color:#315777!important}
+html[data-theme="dark"] #t-sales #saltot .card.stat .l{color:#C4D9EC!important}
+html[data-theme="dark"] #t-sales #saltot .card.stat .s{color:#A9C6DF!important}
+html[data-theme="light"] #t-sales #saltot .card.stat{background:linear-gradient(150deg,#fff,#F1F6FC)!important;color:#10243C!important;border-color:#D7E1ED!important}
+html[data-theme="light"] #t-sales #saltot .card.stat .l{color:#536982!important}
+html[data-theme="light"] #t-sales #saltot .card.stat .s{color:#8194AA!important}
+html[data-theme="dark"] #t-sales .tw{background:#10243B!important;border-color:#3A6387!important}
+html[data-theme="light"] #t-sales .tw{background:#fff!important;border-color:#D7E1ED!important}
+html[data-theme="dark"] #t-sales table thead th{background:#183F63!important;color:#F0F7FF!important}
+html[data-theme="light"] #t-sales table thead th{background:#EDF3F9!important;color:#536982!important}
+html[data-theme="dark"] #t-sales table tbody td{background:#10243B!important;color:#EAF2FC!important;border-color:#29435F!important}
+html[data-theme="dark"] #t-sales table tbody tr:nth-child(even) td{background:#142B46!important}
+html[data-theme="light"] #t-sales table tbody td{background:#fff!important;color:#10243C!important;border-color:#DCE6F0!important}
+html[data-theme="light"] #t-sales table tbody tr:nth-child(even) td{background:#F5F9FD!important}
+html[data-theme="dark"] #t-sales table tbody td b{background:#164D40!important;color:#9BF0CB!important}
+html[data-theme="light"] #t-sales table tbody td b{background:#BAF4DC!important;color:#075D42!important}
+html[data-theme="dark"] #t-sub #subcur>.card{background:#10243B!important;color:#EAF2FC!important;border-color:#345575!important}
+html[data-theme="dark"] #t-sub #subcur>.card .help{color:#A9BED4!important}
+html[data-theme="dark"] #t-sub #subcur>.card b{color:#EAF2FC!important}
+html[data-theme="light"] #t-sub #subcur>.card{background:#fff!important;color:#10243C!important;border-color:#D7E1ED!important}
+html[data-theme="light"] #t-sub #subcur>.card b{color:#10243C!important}
+html[data-theme="dark"] #t-sub #subplans{background:#10243B!important;border-color:#345575!important}
+html[data-theme="dark"] #t-sub #subplans .sp2{background:#142A44!important;color:#EAF2FC!important;border-color:#345575!important}
+html[data-theme="dark"] #t-sub #subplans .sp2 h4,
+html[data-theme="dark"] #t-sub #subplans .sp2 .op b{color:#EAF2FC!important}
+html[data-theme="dark"] #t-sub #subplans .sp2 .op{background:#0E2036!important;color:#B9CBE0!important;border-color:#355575!important}
+html[data-theme="dark"] #t-sub #subplans .sp2.cur{background:#10392F!important;border-color:#00C78A!important}
+html[data-theme="dark"] #t-sub #subplans .sp2.cur .op{background:#174A3E!important;border-color:#287E68!important}
+html[data-theme="light"] #t-sub #subplans{background:#EDF4FC!important;border-color:#D7E1ED!important}
+html[data-theme="light"] #t-sub #subplans .sp2{background:#fff!important;color:#10243C!important;border-color:#D7E1ED!important}
+html[data-theme="light"] #t-sub #subplans .sp2 h4,
+html[data-theme="light"] #t-sub #subplans .sp2 .op b{color:#10243C!important}
+html[data-theme="light"] #t-sub #subplans .sp2 .op{background:#F3F7FC!important;color:#536982!important;border-color:#D4E0EC!important}
+html[data-theme="light"] #t-sub #subplans .sp2.cur{background:#E9FFF5!important;border-color:#00B979!important}
+/* Mobile: render sales records as complete cards, not a clipped wide table */
+@media(max-width:760px){
+ #t-sales .tw{overflow:visible!important;padding:8px!important}
+ #t-sales .tw table,#t-sales .tw tbody,#t-sales .tw tr,#t-sales .tw td{
+  display:block!important;width:100%!important;min-width:0!important
+ }
+ #t-sales .tw table{table-layout:fixed!important}
+ #t-sales .tw thead{display:none!important}
+ #t-sales .tw tr{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:7px 12px!important;padding:12px!important;margin:0 0 10px!important;
+  border:1px solid var(--border)!important;border-radius:15px!important;
+  background:var(--card)!important;box-shadow:var(--sh-sm)!important
+ }
+ #t-sales .tw td{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;min-width:0!important;white-space:normal!important;
+  padding:5px 0!important;border:0!important;background:transparent!important;
+  color:var(--text)!important;font-size:13px!important;overflow-wrap:anywhere!important
+ }
+ #t-sales .tw td:before{
+  content:attr(data-l)!important;display:inline-block!important;flex:0 0 auto!important;
+  color:var(--faint)!important;font-size:11px!important;font-weight:700!important
+ }
+ #t-sales .tw td:last-child:not(:first-child){
+  grid-column:1/-1!important;border-top:1px solid var(--div)!important;
+  margin-top:3px!important;padding-top:9px!important
+ }
+ #t-sales .tw td.empty{display:block!important;grid-column:1/-1!important;text-align:center!important}
+}
+@media(max-width:380px){
+ #t-sales .tw tr{grid-template-columns:minmax(0,1fr)!important}
+ #t-sales .tw td:last-child:not(:first-child){grid-column:auto!important}
+}
+

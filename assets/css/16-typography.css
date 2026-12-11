@@ -1,0 +1,27 @@
+
+
+/* Unified typography: use the same Cairo typeface as the Packages interface
+   across every page, section, card, dialog, table, form and navigation item. */
+:root{
+  --app-font-family:'Cairo','Almarai','Noto Kufi Arabic','Segoe UI',Tahoma,system-ui,sans-serif;
+}
+html,body,
+body *,
+body *::before,
+body *::after,
+button,input,select,option,textarea,
+label,table,th,td,
+dialog,[role="dialog"],[role="menu"],[role="tab"],
+svg text {
+  font-family:var(--app-font-family)!important;
+}
+button,input,select,option,textarea{
+  font-weight:inherit;
+}
+/* Preserve legibility of actual code / command output and machine-formatted values. */
+code,pre,kbd,samp,
+.code, .mono, .ltr.code, pre *,
+code *, kbd *, samp * {
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace!important;
+}
+

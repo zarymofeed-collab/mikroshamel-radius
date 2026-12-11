@@ -1,0 +1,207 @@
+
+
+/* =========================================================
+   Approved Sales + Subscription visual refresh
+   Presentation-only CSS: existing DOM, data and handlers stay intact
+   ========================================================= */
+#t-sales,#t-sub{
+ box-sizing:border-box!important;position:relative!important;
+ padding:clamp(12px,2.2vw,22px)!important;
+ border-radius:24px!important;overflow:hidden!important;
+ color:#f4f9ff!important;
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(0,181,205,.20),transparent 35%),
+  radial-gradient(ellipse at 100% 42%,rgba(0,105,190,.16),transparent 38%),
+  linear-gradient(155deg,#061b35 0%,#09284a 54%,#061a33 100%)!important;
+ border:1px solid rgba(63,157,216,.25)!important;
+ box-shadow:0 14px 34px rgba(5,25,50,.18)!important;
+}
+#t-sales .sec,#t-sub .sec{
+ display:flex!important;align-items:center!important;gap:10px!important;
+ color:#fff!important;margin:4px 0 16px!important
+}
+#t-sales .sec .sp,#t-sub .sec .sp{
+ color:#fff!important;font-size:clamp(19px,2.5vw,25px)!important;
+ font-weight:900!important;letter-spacing:-.3px!important
+}
+#t-sales .sec:first-child:before{
+ content:"🛒"!important;display:inline-grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;border-radius:14px!important;
+ background:linear-gradient(135deg,#00d7a0,#087fda)!important;font-size:25px!important;
+ box-shadow:0 8px 18px rgba(0,196,168,.2)!important
+}
+#t-sub .sec:first-child:before{
+ content:"👑"!important;display:inline-grid!important;place-items:center!important;
+ width:44px!important;height:44px!important;border-radius:14px!important;
+ background:linear-gradient(135deg,#ffc928,#ed9410)!important;font-size:24px!important;
+ box-shadow:0 8px 18px rgba(255,180,20,.2)!important
+}
+/* Sales filters */
+#t-sales .bar{
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+ gap:10px!important;padding:13px!important;margin:0 0 16px!important;
+ border-radius:18px!important;background:linear-gradient(120deg,#123b63,#0c2b4d)!important;
+ border:1px solid rgba(100,177,235,.45)!important;
+ box-shadow:0 8px 20px rgba(0,0,0,.14)!important
+}
+#t-sales .bar select,#t-sales .bar input{
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;height:48px!important;
+ color:#f7fbff!important;background:#19456f!important;
+ border:1px solid #5797cf!important;border-radius:13px!important;padding:0 13px!important
+}
+#t-sales .bar select option{color:#10243a!important;background:#fff!important}
+#t-sales .bar input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1)}
+#t-sales .bar .btn{
+ min-width:108px!important;height:48px!important;border:0!important;border-radius:13px!important;
+ color:#fff!important;font-weight:900!important;
+ background:linear-gradient(100deg,#00c994,#087ee8)!important;
+ box-shadow:0 6px 16px rgba(0,170,190,.18)!important
+}
+#t-sales>.help{color:#b8d0e5!important;line-height:1.8!important;margin:0 2px 14px!important}
+/* Sales KPI cards */
+#t-sales #saltot{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:10px!important;margin:0 0 16px!important
+}
+#t-sales #saltot .card.stat{
+ box-sizing:border-box!important;min-width:0!important;min-height:116px!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ align-items:center!important;text-align:center!important;gap:7px!important;
+ padding:13px 9px!important;border-radius:17px!important;
+ color:#f6fbff!important;background:linear-gradient(150deg,#102f50,#0a2340)!important;
+ border:1px solid rgba(85,160,220,.38)!important;
+ box-shadow:0 8px 18px rgba(0,0,0,.16)!important
+}
+#t-sales #saltot .card.stat:nth-child(1){border-color:rgba(0,220,158,.45)!important}
+#t-sales #saltot .card.stat:nth-child(2){border-color:rgba(0,160,235,.5)!important}
+#t-sales #saltot .card.stat .l{color:#c4d9ec!important;font-size:12px!important;line-height:1.5!important}
+#t-sales #saltot .card.stat .v{font-size:clamp(20px,3vw,28px)!important;font-weight:900!important;color:#00dda5!important;overflow-wrap:anywhere!important}
+#t-sales #saltot .card.stat .s{color:#a9c6df!important;font-size:11px!important}
+/* Sales table: dark frame + bright readable rows */
+#t-sales .tw{
+ overflow-x:auto!important;border-radius:19px!important;padding:0!important;
+ background:linear-gradient(145deg,#1b4d7c,#12395f)!important;
+ border:1.5px solid #5aa5e7!important;box-shadow:0 10px 24px rgba(0,0,0,.17)!important
+}
+#t-sales table{width:100%!important;min-width:540px!important;border-collapse:separate!important;border-spacing:0!important}
+#t-sales table thead th{
+ padding:15px 12px!important;color:#fff!important;background:transparent!important;
+ font-weight:900!important;text-align:right!important;border:0!important;white-space:nowrap!important
+}
+#t-sales table tbody{background:#f4f8ff!important}
+#t-sales table tbody td{
+ padding:15px 12px!important;color:#10233b!important;background:#f8fbff!important;
+ border-top:1px solid #d5e3f2!important;text-align:right!important;font-size:14px!important
+}
+#t-sales table tbody tr:nth-child(even) td{background:#edf5ff!important}
+#t-sales table tbody td:first-child{font-weight:800!important}
+#t-sales table tbody td b{
+ display:inline-block!important;min-width:62px!important;text-align:center!important;
+ padding:7px 12px!important;border-radius:10px!important;
+ color:#075d42!important;background:#baf4dc!important
+}
+#t-sales .empty{color:#526a82!important}
+/* Subscription current-plan summary */
+#t-sub #subcur{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:11px!important;margin:0 0 20px!important
+}
+#t-sub #subcur>.card{
+ box-sizing:border-box!important;min-width:0!important;min-height:104px!important;
+ display:flex!important;flex-direction:column!important;justify-content:center!important;
+ gap:7px!important;padding:16px!important;border-radius:17px!important;
+ color:#0c2038!important;background:linear-gradient(145deg,#fff,#eaf3ff)!important;
+ border:1px solid #c8d9eb!important;box-shadow:0 8px 18px rgba(0,0,0,.14)!important
+}
+#t-sub #subcur>.card .help{color:#71869d!important;font-size:12px!important}
+#t-sub #subcur>.card b{color:#10243d!important;font-size:clamp(16px,2.2vw,21px)!important;font-weight:900!important;overflow-wrap:anywhere!important}
+#t-sub #subcur .ubar{height:9px!important;background:#d8e5f1!important}
+#t-sub #subcur .ubar i{background:linear-gradient(90deg,#00c98c,#0789df)!important}
+/* Subscription plans panel */
+#t-sub .sec:not(:first-child){margin-top:20px!important}
+#t-sub .sec .help{color:#b9d0e5!important;font-size:12px!important}
+#t-sub #subplans{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:13px!important;padding:13px!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#f3f8ff,#dcecff)!important;
+ border:1px solid #d4e2f1!important;box-shadow:0 10px 25px rgba(0,0,0,.15)!important
+}
+#t-sub #subplans .sp2{
+ position:relative!important;box-sizing:border-box!important;min-width:0!important;
+ display:flex!important;flex-direction:column!important;gap:13px!important;
+ padding:17px!important;border-radius:19px!important;
+ color:#10233c!important;background:linear-gradient(150deg,#fff,#f1f6ff)!important;
+ border:1px solid #cbdced!important;box-shadow:0 7px 18px rgba(18,54,90,.10)!important
+}
+#t-sub #subplans .sp2 h4{
+ color:#10233c!important;font-size:19px!important;font-weight:900!important;
+ align-items:center!important;gap:7px!important
+}
+#t-sub #subplans .sp2 .us{
+ color:#078a70!important;font-size:12px!important;line-height:1.6!important
+}
+#t-sub #subplans .sp2 .ops{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#t-sub #subplans .sp2 .op{
+ min-width:0!important;padding:11px 7px!important;border-radius:13px!important;
+ color:#526981!important;background:#f3f7fc!important;border:1.5px solid #d4e0ec!important;
+ font-size:12px!important;line-height:1.7!important
+}
+#t-sub #subplans .sp2 .op b{
+ display:block!important;margin-top:5px!important;color:#10233c!important;
+ font-size:clamp(17px,2.3vw,22px)!important;font-weight:900!important
+}
+#t-sub #subplans .sp2 .op.on{
+ color:#08674f!important;background:#ddfff2!important;border:2px solid #00b979!important
+}
+#t-sub #subplans .sp2 .op.on b{color:#07875e!important}
+#t-sub #subplans .sp2 .op i{display:inline-block!important;margin-top:3px!important}
+#t-sub #subplans .sp2.cur{
+ border:2px solid #00bd70!important;background:linear-gradient(150deg,#edfff8,#d8fff0)!important;
+ box-shadow:0 9px 22px rgba(0,190,112,.15)!important
+}
+#t-sub #subplans .sp2.cur:before{
+ content:"الباقة الحالية"!important;position:absolute!important;top:10px!important;left:10px!important;
+ padding:4px 8px!important;border-radius:20px!important;color:#fff!important;
+ background:#079968!important;font-size:10px!important;font-weight:800!important
+}
+#t-sub #subplans .sp2.cur h4{padding-top:20px!important}
+#t-sub #subplans .sp2 .btn{
+ min-height:47px!important;border-radius:13px!important;font-weight:900!important;
+ white-space:normal!important
+}
+#t-sub #subplans .sp2 .btn.bt{
+ color:#fff!important;border:0!important;background:linear-gradient(100deg,#00c994,#087fe2)!important
+}
+#t-sub #subplans .sp2 .btn.bg{
+ color:#08734f!important;background:#e3fff3!important;border:1.5px solid #00b978!important
+}
+#t-sub>.help{color:#bfd2e5!important;line-height:1.9!important}
+/* Subscription requests table */
+#t-sub .tw{
+ overflow-x:auto!important;border-radius:17px!important;padding:0!important;
+ background:#f6faff!important;border:1px solid #c9d9e9!important
+}
+#t-sub table{width:100%!important;min-width:500px!important;border-collapse:collapse!important}
+#t-sub table thead th{padding:13px!important;color:#fff!important;background:#17466f!important;text-align:right!important}
+#t-sub table tbody td{padding:12px!important;color:#132943!important;background:#f8fbff!important;border-top:1px solid #d9e5f0!important}
+#t-sub table tbody tr:nth-child(even) td{background:#edf4fc!important}
+#t-sub table .help{color:#6e8298!important}
+/* Tablet and mobile */
+@media(max-width:760px){
+ #t-sales,#t-sub{padding:11px!important;border-radius:18px!important}
+ #t-sales #saltot{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #t-sales #saltot .card.stat{min-height:98px!important}
+ #t-sales .bar{grid-template-columns:minmax(0,1fr)!important}
+ #t-sales .bar .btn{width:100%!important}
+ #t-sub #subcur{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #t-sub #subplans{grid-template-columns:minmax(0,1fr)!important;padding:9px!important}
+ #t-sub #subplans .sp2{padding:15px!important}
+}
+@media(max-width:380px){
+ #t-sales #saltot{gap:7px!important}
+ #t-sales #saltot .card.stat{padding:10px 6px!important}
+ #t-sales table{min-width:500px!important}
+ #t-sub #subcur>.card{padding:12px!important;min-height:92px!important}
+ #t-sub #subplans .sp2 .ops{gap:6px!important}
+}
+

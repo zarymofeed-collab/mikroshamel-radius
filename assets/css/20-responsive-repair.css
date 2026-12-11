@@ -1,0 +1,51 @@
+
+@media screen {
+html body #side{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding-bottom:env(safe-area-inset-bottom)!important;scrollbar-width:thin!important}
+html body #side>.sb-top,html body #side>.sb-user,html body #side>.sb-st,html body #side>.sb-inst,html body #side>.sb-out{flex:0 0 auto!important;position:relative!important;visibility:visible!important;opacity:1!important}
+html body #side #nav{flex:0 0 auto!important;min-height:min-content!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;margin:0!important;position:relative!important;display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important}
+html body #side #nav a{flex:0 0 auto!important;min-height:46px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.5!important;visibility:visible!important;opacity:1!important}
+html body #side #nav .nb:not(.on){display:none!important}
+html body #side .sb-top>div:nth-child(2) b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35}
+html body #side .sb-top .sb-x{flex:none}
+html body #side .sb-st .r{min-width:0;flex-wrap:wrap;gap:6px}
+html body #side .sb-st .r b{max-width:100%;overflow-wrap:anywhere}
+html body #side .sb-inst,html body #side .sb-out{min-height:46px;white-space:normal;text-align:center}
+html body #side .hide{display:none!important}
+#side a:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid #3c9bff;outline-offset:2px}
+html body #app{min-width:0;max-width:100%}
+html body #app main{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
+main section,main .card,main .bar,main .row,main .grid,main .kpis,main .charts,main .sgrid,main .minis{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+main .grid>*,main .kpis>*,main .charts>*,main .sgrid>*,main .minis>*{min-width:0}
+main .bar,main .row,#mbox .row{flex-wrap:wrap;gap:8px;min-width:0}
+main .btn,#mbox .btn{min-height:42px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5;text-align:center;justify-content:center;align-items:center}
+main .btn svg,#mbox .btn svg{flex:none}
+main input:not([type=checkbox]):not([type=radio]),main select,main textarea,#mbox input:not([type=checkbox]):not([type=radio]),#mbox select,#mbox textarea{min-width:0;max-width:100%;min-height:42px;box-sizing:border-box}
+main .bar>input,main .bar>select{min-width:0!important}
+main .tw,#mbox .tw{min-width:0;max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+main td,#mbox td{overflow-wrap:anywhere;word-break:normal}
+main .sec{flex-wrap:wrap;gap:8px;line-height:1.6}
+#mbox{max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#sys .tunnel-detail{display:block;font-size:11px;line-height:1.55;color:inherit;opacity:.87;margin-top:4px;overflow-wrap:anywhere}
+html[data-theme] #sys .card:has(.dot.warn) b{color:#F2C14E!important}
+html[data-theme] #sys .card:has(.dot.bad) b{color:#FF8293!important}
+html[data-theme] #sys .card:has(.dot.off) b{color:#A7B8CA!important}
+#pd-wg.off{background:#7C8FA0}
+}
+@media screen and (max-width:999px){
+html body #side{width:min(330px,89vw)!important;top:0!important;bottom:auto!important;border-radius:0 0 0 18px!important}
+html body #side:not(.open){visibility:hidden;pointer-events:none}
+html body #side.open{visibility:visible;pointer-events:auto;transform:translateX(0)!important}
+html body #app main{width:100%!important;max-width:100%!important;margin-inline:0!important;padding-inline:12px!important}
+main .bar>.btn,main .row>.btn,#mbox .row>.btn{flex:1 1 125px;min-height:44px}
+main .bar>input:not([type=checkbox]):not([type=radio]),main .bar>select{flex:1 1 145px;min-width:0!important}
+main .charts,main .grid,main .sgrid{grid-template-columns:minmax(0,1fr)}
+#mbox{max-height:calc(100dvh - 20px)!important}
+}
+@media screen and (max-width:380px){
+html body #app main{padding-inline:8px!important}
+main .bar>.btn,main .row>.btn,#mbox .row>.btn{flex-basis:100%}
+}
+@media screen and (min-width:1000px){
+html body #side{visibility:visible!important;pointer-events:auto!important}
+html body #app main{width:auto!important;max-width:calc(100% - 286px)!important}
+}
