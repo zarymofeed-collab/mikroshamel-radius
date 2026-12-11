@@ -30,8 +30,16 @@ async function token(){
 async function api(method,path,body,prefer){
   const t=await token();
   const h={apikey:KEY,Authorization:'Bearer '+t,'Content-Type':'application/json'};if(prefer)h.Prefer=prefer;
-  const r=await fetch(SB+'/rest/v1/'+path,{method,headers:h,body:body?JSON.stringify(body):undefined});
-  const txt=await r.text();
+  // Limit read-only polling requests; never time out a write with an uncertain outcome.
+  const polling=/^rpc\/(radius_admin_overview|radius_admin_dash|radius_admin_sales|radius_admin_sessions)$/.test(path);
+  const controller=polling?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),18000):null;
+  let r,txt;
+  try {
+    r=await fetch(SB+'/rest/v1/'+path,{method,headers:h,body:body?JSON.stringify(body):undefined,cache:'no-store',signal:controller?.signal});
+    txt=await r.text();
+  } catch(e){if(e.name==='AbortError')throw new Error('انتهت مهلة تحديث البيانات');throw e}
+  finally{if(timer!==null)clearTimeout(timer)}
   if(r.status==401){logout();throw new Error('انتهت الجلسة — ادخل مرة أخرى')}
   if(!r.ok){let m=txt;try{m=JSON.parse(txt).message}catch(e){}throw new Error(m||('خطأ '+r.status))}
   return txt?JSON.parse(txt):null;

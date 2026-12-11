@@ -7,8 +7,23 @@ function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey
   $('app').classList.add('hide');$('login').classList.remove('hide')}
 $('logout').onclick=logout;
 function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
-let auto=setInterval(()=>{if(!S||document.hidden||!$('modal').classList.contains('hide'))return;
-  fetchCloudStatus();if(tab=='ses')loadSes(true);else if(tab=='cards')loadUsers(true);else if(['home','nets'].includes(tab))load(tab)},20000);
+let refreshPending=null;
+async function refreshVisible(){
+  if(!S||document.hidden||!$('modal').classList.contains('hide')||refreshPending)return;
+  const generation=cloudGeneration;
+  const task=(async()=>{
+    fetchCloudStatus();
+    if(tab==='ses')await loadSes(true);
+    else if(tab==='cards')await loadUsers(true);
+    else if(['home','nets'].includes(tab))await load(tab);
+  })();
+  refreshPending=task;
+  try{await task}catch(e){if(generation===cloudGeneration&&S)toast('تعذر التحديث التلقائي')}
+  finally{if(refreshPending===task)refreshPending=null}
+}
+let auto=setInterval(refreshVisible,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisible()});
+window.addEventListener('online',refreshVisible);
 // ── القائمة الجانبية
 const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',sub:'الاشتراك',fix:'حل المشاكل'};
 function side(open){

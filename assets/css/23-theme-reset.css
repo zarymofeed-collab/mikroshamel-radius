@@ -78,3 +78,5 @@ html[data-theme] body #app main section .tw td{min-width:0;max-width:100%;overfl
 @media screen and (max-width:320px){
 html[data-theme] body #app main #t-home #sys{grid-template-columns:minmax(0,1fr)!important}
 }
+
+@media screen{html body #app main #t-home #sys .measurement-time{display:block;margin-top:5px;font-size:11px!important;line-height:1.5!important;white-space:normal;color:var(--dim)!important}html[data-theme="light"] body #app main #t-home #sys .measurement-time{color:#435c73!important}html[data-theme="dark"] body #app main #t-home #sys .measurement-time{color:#b4c9db!important}}

@@ -8,6 +8,7 @@ $('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 let OV=null,overviewPending=null;
 function latencyValue(v){if(v===null||v===undefined||v===''||typeof v==='boolean')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n):null;}
 function latencyText(v){const n=latencyValue(v);return n===null?'—':n+' ms';}
+function readingClock(value){const d=new Date(value);return value&&Number.isFinite(d.getTime())?[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'):'—';}
 async function load(t){
   const generation=cloudGeneration;
   try{
@@ -90,37 +91,39 @@ function resetCloudStatus(){cloudGeneration++;cloudReading=null;cloudPending=nul
 
 function radiusServiceReading(s){
   const age=latencyValue(s?.age),ms=latencyValue(s?.db_ms??s?.info?.db_ms);
-  if(!s||age===null||age>=180)return {state:'off',label:s?'قياس قديم':'غير متاح',ms:null,last:ms};
+  if(!s||age===null||age>=180)return {state:'off',label:s?'قياس قديم':'غير متاح',ms:null,last:ms,at:s?.at};
   const service=s.radius??s.info?.radius;
   const state=service==='active'?'ok':['inactive','failed','stopped','down'].includes(service)?'bad':'warn';
-  return {state,label:state==='ok'?'يعمل':state==='bad'?'متوقف':'غير مؤكد',ms,last:null};
+  return {state,label:state==='ok'?'يعمل':state==='bad'?'متوقف':'غير مؤكد',ms,last:null,at:s.at};
 }
 function radiusReadings(o){
   return {main:radiusServiceReading(o?.radius_servers?.main??o?.server),backup:radiusServiceReading(o?.radius_servers?.backup)};
 }
-function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail='',id=''){
-  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${cloud&&ms===null?'غير متاح':latencyText(ms)}</strong></div>`:''}</div></div>`;
+function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail='',id='',at=null){
+  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${cloud&&ms===null?'غير متاح':latencyText(ms)}</strong></div>`:''}${at?`<small class="measurement-time">آخر قياس <bdi dir="ltr">${readingClock(at)}</bdi></small>`:''}</div></div>`;
 }
 function renderServiceCards(o){
   const {main,backup}=radiusReadings(o);
   const cloud=tunnelStatus();
   const hint='زمن استعلام قاعدة البيانات من وكيل خادم FreeRADIUS؛ ليس زمن مصادقة MikroTik أو طلب المتصفح';
   return [
-    serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'زمن الاستجابة إلى قاعدة البيانات',main.ms,hint,false,'','main'),
-    serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'زمن الاستجابة إلى قاعدة البيانات',backup.ms,hint,false,'','backup'),
+    serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'زمن الاستجابة إلى قاعدة البيانات',main.ms,hint,false,'','main',main.at),
+    serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'زمن الاستجابة إلى قاعدة البيانات',backup.ms,hint,false,'','backup',backup.at),
     serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات',false,'','db'),
     serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'',null,cloud.label,true,'','cloud')
   ].join('');
 }
 function renderOV(){
-  const o=OV;$('upd').textContent='آخر تحديث '+fmtT(o.now).slice(11);
+  const o=OV;$('upd').textContent='آخر تحديث '+readingClock(o.now);
   $('sys').innerHTML=renderServiceCards(o);sideBadges(o);
   const c=o.cards;
   $('cardstats').innerHTML=[['الكل',c.total,'var(--blue)'],['مستخدمة',c.used,'var(--green)'],['جديدة',c.new,'#C99A0A'],['منتهية',c.expired,'var(--red)'],['معطلة',c.disabled,'var(--faint)'],['الباقات',o.plans,'var(--purple)']]
     .map(x=>`<div class="card stat"><div class="l">${x[0]}</div><div class="v" style="color:${x[2]}">${x[1]}</div></div>`).join('');
   $('homenets').innerHTML=o.nas.map(netCard).join('')||'<div class="empty">لا توجد شبكات مربوطة</div>';
   $('netlist').innerHTML=o.nas.map(n=>netCard(n,true)).join('')||'<div class="empty">لا توجد شبكات مربوطة</div>';
+  const selectedNas=$('snet').value;
   $('snet').innerHTML='<option value="">كل الشبكات</option>'+o.nas.map(n=>`<option value="${esc(n.ip)}">${esc(n.name)}</option>`).join('');
+  if(o.nas.some(n=>n.ip===selectedNas))$('snet').value=selectedNas;
   // الأوامر
   $('cmdbtns').classList.toggle('hide',!o.admin);
   $('cmdhist').innerHTML=!o.admin?'<div class="mut">أوامر السيرفر متاحة للمدير فقط</div>':(o.cmds||[]).map(c=>`<div class="row" style="border-top:1px solid var(--div);padding:6px 0;font-size:13px"><b style="min-width:150px">${({restart_radius:'إعادة تشغيل الراديوس',restart_wg:'إعادة تشغيل النفق',check:'فحص'})[c.cmd]||c.cmd}</b><span class="mut">${fmtT(c.created_at)}</span>${c.done_at?`<span class="pill p-ok">تم</span><span class="mut ltr">${esc(c.result||'')}</span>`:c.picked_at?'<span class="pill p-warn">قيد التنفيذ</span>':'<span class="pill p-off">بانتظار السيرفر</span>'}</div>`).join('');

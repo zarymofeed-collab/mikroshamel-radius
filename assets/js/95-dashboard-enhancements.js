@@ -24,24 +24,24 @@
   var GB = function (b) { b = +b || 0; var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return b.toFixed(i > 1 ? 2 : 0) + ' ' + u[i]; };
   var DUR = function (s) { s = +s || 0; var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return [h, m, x].map(function (v) { return String(v).padStart(2, '0'); }).join(':'); };
   var HM = function (t) { var d = new Date(t); return isNaN(d) ? '—' : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); };
-  var S = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
+  var svgIcon = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var IC = {
-    router: S('<rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 16.5h.01M10 16.5h.01M8 9a6 6 0 018 0M5 6a10 10 0 0114 0"/>'),
-    layers: S('<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>'),
-    coins: S('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
-    card: S('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'),
-    bars: S('<path d="M6 20V10M12 20V4M18 20v-7"/>'),
-    users: S('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>'),
-    wifi: S('<path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M2 9a15 15 0 0120 0M12 20h.01"/>'),
-    cart: S('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/>'),
-    print: S('<path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'),
-    log: S('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
-    crown: S('<path d="M2 18h20l-2-11-5 5-3-7-3 7-5-5z"/>'),
-    db: S('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
-    cloud: S('<path d="M7 18a5 5 0 01-.7-9.95A6 6 0 0118 9a4 4 0 01-1 9z"/>'),
-    clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-    pulse: S('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
-    plus: S('<path d="M12 5v14M5 12h14"/>'), check: S('<path d="M20 6L9 17l-5-5"/>'), x: S('<path d="M18 6L6 18M6 6l12 12"/>')
+    router: svgIcon('<rect x="2" y="13" width="20" height="7" rx="2"/><path d="M6 16.5h.01M10 16.5h.01M8 9a6 6 0 018 0M5 6a10 10 0 0114 0"/>'),
+    layers: svgIcon('<path d="M12 2l10 5-10 5L2 7z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>'),
+    coins: svgIcon('<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>'),
+    card: svgIcon('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>'),
+    bars: svgIcon('<path d="M6 20V10M12 20V4M18 20v-7"/>'),
+    users: svgIcon('<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>'),
+    wifi: svgIcon('<path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0M2 9a15 15 0 0120 0M12 20h.01"/>'),
+    cart: svgIcon('<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/>'),
+    print: svgIcon('<path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>'),
+    log: svgIcon('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+    crown: svgIcon('<path d="M2 18h20l-2-11-5 5-3-7-3 7-5-5z"/>'),
+    db: svgIcon('<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>'),
+    cloud: svgIcon('<path d="M7 18a5 5 0 01-.7-9.95A6 6 0 0118 9a4 4 0 01-1 9z"/>'),
+    clock: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    pulse: svgIcon('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
+    plus: svgIcon('<path d="M12 5v14M5 12h14"/>'), check: svgIcon('<path d="M20 6L9 17l-5-5"/>'), x: svgIcon('<path d="M18 6L6 18M6 6l12 12"/>')
   };
 
 
@@ -85,6 +85,7 @@
       netName ? Promise.resolve(null) : api('GET', 'radius_access?select=network,display_name&limit=1').catch(function () { return null; })]);
     if(g!==generation||!S)return;
     if(!R[0]||!Array.isArray(R[1])||!Array.isArray(R[2]))throw new Error('invalid dashboard data');
+    o=OV||o; // Use the newest overview if it arrived during the dashboard requests.
     var d = R[0], sales = R[1], ses = R[2];
     if (R[3] && R[3][0]) netName = R[3][0].display_name || R[3][0].network;
     var on = o.nas.reduce(function (a, n) { return a + (+n.online || 0); }, 0), c = o.cards || {}, sv = o.server || {}, inf = sv.info || {}, alive = sv.age != null && sv.age < 180;
