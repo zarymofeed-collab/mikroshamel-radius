@@ -124,8 +124,8 @@
       '<a class="tl g-teal" ' + go('plans') + '><div class="i">' + IC.layers + '</div><div><span>الباقات</span><b>' + N(o.plans) + '</b></div></a>' +
       '<a class="tl g-gold" ' + go('sales') + '><div class="i">' + IC.coins + '</div><div><span>المبيعات اليوم</span><b>' + N(rev) + '</b><small>' + N(sold) + ' كرت</small></div></a>' +
       '<a class="tl g-green" ' + go('cards') + '><div class="i">' + IC.card + '</div><div><span>إجمالي الكروت</span><b>' + N(c.total) + '</b><small>جديدة ' + N(c.new) + '</small></div></a>' +
-      '<a class="tl g-navy" ' + go('ses') + '><div class="i">' + IC.bars + '</div><div><span>الجلسات الحالية</span><b>' + N(on) + '</b></div></a>' +
-      '<a class="tl g-violet" ' + go('log') + '><div class="i">' + IC.users + '</div><div><span>المشتركون النشطون</span><b>' + N(act) + '</b><small>اليوم</small></div></a></div>' +
+      '<a class="tl g-navy" ' + go('ses') + '><div class="i">' + IC.bars + '</div><div><span>المتصلين الآن</span><b>' + N(on) + '</b></div></a>' +
+      '<a class="tl g-violet" ' + go('log') + '><div class="i">' + IC.users + '</div><div><span>المشتركون سجلوا دخول اليوم</span><b>' + N(act) + '</b></div></a></div>' +
       '<div class="row3"><div class="pn"><h4>' + IC.wifi + 'حركة المشتركين (آخر 24 ساعة)</h4>' + area((d.hours || []).slice(-24)) + '<div class="leg"><span><i style="background:#22e08a"></i>التحميل</span><span><i style="background:#3b9cff"></i>الرفع</span><span>بالساعة</span></div></div>' +
       '<div class="pn"><h4>' + IC.db + 'حالة الخادم والخدمات</h4>' +
       '<div class="svc">' + IC.db + '<b>FreeRADIUS</b>' + stat(alive && inf.radius === 'active', alive && inf.radius === 'active' ? 'متصل' : (alive ? 'متوقف' : 'لا يرسل')) + '</div>' +
