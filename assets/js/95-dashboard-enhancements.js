@@ -118,7 +118,7 @@
     const mbps=v=>traffic.covered?(v/1e6).toFixed(1):'—';
     const speedCard='<div class="rad-traffic-card" role="group" aria-label="سرعة حركة مشتركي الراديوس التقديرية"><div class="rad-traffic-heading">'+IC.wifi+'<span>سرعة حركة المشتركين</span></div><div class="rad-traffic-rates"><div><small>↓ تنزيل</small><b dir="ltr">'+mbps(traffic.down)+' <em>Mbps</em></b></div><div><small>↑ رفع</small><b dir="ltr">'+mbps(traffic.up)+' <em>Mbps</em></b></div></div><small class="rad-traffic-note">'+(traffic.covered?'تقدير Accounting • '+N(traffic.covered)+' جلسة مقاسة من '+N(Math.max(on,ses.length))+' • آخر عينة '+E(HM(traffic.latest)):'بانتظار عينتين من Accounting')+'</small><small class="rad-traffic-note">ليست قراءة منفذ WAN المباشرة</small></div>';
     ses = ses.slice().sort(function (a, b) { return (+b.bytes_out || 0) - (+a.bytes_out || 0); }).slice(0, 10);
-    panel.innerHTML = speedCard +
+    panel.innerHTML =
       '<div class="nt">' +
       '<a class="tl g-blue" ' + go('nets') + '><div class="i">' + IC.router + '</div><div><span>أجهزة NAS</span><b>' + N(o.nas.length) + '</b><small>' + N(nasOn) + ' نشط</small></div></a>' +
       '<a class="tl g-teal" ' + go('plans') + '><div class="i">' + IC.layers + '</div><div><span>الباقات</span><b>' + N(o.plans) + '</b></div></a>' +
