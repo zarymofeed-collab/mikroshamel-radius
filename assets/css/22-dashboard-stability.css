@@ -104,3 +104,12 @@ html body #app main #t-home #sys>[data-cloud-status]{grid-column:1/-1;grid-row:2
 html body #app main #t-home #sys .tunnel-detail{font-size:11px!important}
 html body #app main #nd .tl span{font-size:12px!important}
 }
+
+@media screen{
+html body #app main #t-home #sys>.card>div{width:100%;min-width:0;text-align:center}
+html body #app main #t-home #sys .service-latency{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;line-height:1.4;min-width:0}
+html body #app main #t-home #sys .service-latency small{font-size:10px!important;color:var(--dim)!important;white-space:normal}
+html body #app main #t-home #sys .service-latency-value{display:block;font-size:14px!important;font-weight:800;color:var(--text)!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #app main #t-home #sys .tunnel-detail:empty{display:none!important}
+html body #app main #t-home #sys .tunnel-detail{margin-top:5px;font-size:11px!important}
+}

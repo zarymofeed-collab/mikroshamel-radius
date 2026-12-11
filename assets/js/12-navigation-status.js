@@ -5,19 +5,22 @@ function show(t){tab=t;if(typeof TITLES!=='undefined')$('ptitle').textContent=TI
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
 $('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 
-let OV=null,overviewPending=null;
+let OV=null,overviewPending=null,overviewLatency=null;
+function latencyValue(v){if(v===null||v===undefined||v===''||typeof v==='boolean')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n):null;}
+function latencyText(v){const n=latencyValue(v);return n===null?'—':n+' ms';}
 async function load(t){
   const generation=cloudGeneration;
   try{
     if(t=='home'||t=='nets'||t=='fix'||!OV){
       if(!overviewPending||overviewPending.generation!==generation){
-        const entry={generation,promise:rpc('radius_admin_overview')};
+        const started=performance.now();
+        const entry={generation,promise:rpc('radius_admin_overview').then(data=>({data,ms:performance.now()-started}))};
         overviewPending=entry;
         entry.promise.then(()=>{if(overviewPending===entry)overviewPending=null},()=>{if(overviewPending===entry)overviewPending=null});
       }
-      const data=await overviewPending.promise;
+      const result=await overviewPending.promise;
       if(generation!==cloudGeneration||!S)return;
-      OV=data;renderOV();
+      overviewLatency=result.ms;OV=result.data;renderOV();
     }
     if(generation!==cloudGeneration||!S||t!==tab)return;
     fetchCloudStatus();
@@ -48,12 +51,19 @@ function tunnelStatus(){
   if(r.state==='not_configured')return {state:'off',label:'غير مهيأ',detail:'لا يوجد سيرفر سحابة مفعّل'};
   return {state:'warn',label:'الفحص غير متاح',detail:'لم تتوفر نتيجة فحص مؤكدة'};
 }
+function cloudCardDetails(){
+  const t=tunnelStatus(),r=cloudReading;
+  const fresh=r&&Number.isFinite(Date.parse(r.checked_at))&&Date.now()-Date.parse(r.checked_at)<=150000&&Date.now()-Date.parse(r.checked_at)>=-30000;
+  const own=fresh&&Number.isInteger(r.registered)&&Number.isInteger(r.online)?'الأنفاق: '+r.online+' من '+r.registered:'';
+  const ms=fresh&&r.state==='reachable'?latencyValue(r.request_ms):null;
+  return {title:t.detail,own,ms};
+}
 function paintCloudStatus(){
   const t=tunnelStatus(),pd=$('pd-wg'),st=$('st-wg');
   if(pd)pd.className='pd '+t.state;
   if(st){st.textContent=t.label;st.title=t.detail;st.closest('.r').title=t.detail;}
   const card=document.querySelector('#sys [data-cloud-status]');
-  if(card){card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.querySelector('.tunnel-detail').textContent=t.detail;}
+  if(card){const d=cloudCardDetails();card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.title=d.title;card.querySelector('.tunnel-detail').textContent=d.own;card.querySelector('.service-latency-value').textContent=latencyText(d.ms);}
 }
 function fetchCloudStatus(force=false){
   if(!S||cloudPending)return cloudPending;
@@ -64,17 +74,18 @@ function fetchCloudStatus(force=false){
   cloudPending=(async()=>{
     try{
       const jwt=await token();
+      const started=performance.now();
       const response=await fetch(SB+'/functions/v1/radius-cloud-status',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:controller.signal});
       const data=await response.json();
       if(!response.ok||!['reachable','partial','unreachable','not_configured'].includes(data.state)||!Number.isFinite(Date.parse(data.checked_at)))throw new Error('status unavailable');
-      if(generation===cloudGeneration&&S)cloudReading=data;
+      if(generation===cloudGeneration&&S)cloudReading={...data,request_ms:performance.now()-started};
     }catch(e){if(generation===cloudGeneration&&S)cloudReading={state:'unavailable',checked_at:new Date().toISOString()};}
     finally{clearTimeout(timer);if(generation===cloudGeneration){cloudPending=null;paintCloudStatus();}}
   })();
   paintCloudStatus();
   return cloudPending;
 }
-function resetCloudStatus(){cloudGeneration++;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
+function resetCloudStatus(){cloudGeneration++;overviewLatency=null;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
 
 function renderOV(){
   const o=OV;$('upd').textContent='آخر تحديث '+fmtT(o.now).slice(11);
@@ -89,7 +100,14 @@ function renderOV(){
   h+=sysCard('آخر طلب دخول',la&&(Date.now()-new Date(la))<3600e3?'ok':'warn',la?ago(la):'—',la?fmtT(la):'');
   const on=o.nas.reduce((a,n)=>a+n.online,0);
   h+=sysCard('المتصلون الآن','ok',on,`${o.nas.length} شبكة`);
-  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>`<div class="card"${t==='سيرفر السحابة'?' data-cloud-status':''}><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${t==='سيرفر السحابة'?`<small class="tunnel-detail">${sb}</small>`:''}</div></div>`);sideBadges(o);
+  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>{
+    const cloud=t==='سيرفر السحابة',radius=t==='سيرفر الراديوس',db=t==='قاعدة الكروت';
+    const detail=cloud?cloudCardDetails():null;
+    const measured=cloud?detail.ms:radius?overviewLatency:db&&alive?latencyValue(inf.db_ms):null;
+    const label=cloud?'زمن الفحص':radius?'زمن طلب الحالة':db?'زمن الاستجابة':'';
+    const hint=cloud?detail.title:radius?'زمن استعلام حالة الراديوس من المتصفح، وليس RTT لبروتوكول RADIUS':db?'زمن استعلام قاعدة البيانات من وكيل السيرفر':'';
+    return `<div class="card"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${label?`<div class="service-latency"><small>${label}</small><strong class="service-latency-value" dir="ltr">${latencyText(measured)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail.own)}</small>`:''}</div></div>`;
+  });sideBadges(o);
   const c=o.cards;
   $('cardstats').innerHTML=[['الكل',c.total,'var(--blue)'],['مستخدمة',c.used,'var(--green)'],['جديدة',c.new,'#C99A0A'],['منتهية',c.expired,'var(--red)'],['معطلة',c.disabled,'var(--faint)'],['الباقات',o.plans,'var(--purple)']]
     .map(x=>`<div class="card stat"><div class="l">${x[0]}</div><div class="v" style="color:${x[2]}">${x[1]}</div></div>`).join('');
