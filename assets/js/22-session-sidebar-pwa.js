@@ -3,10 +3,10 @@ $('lf').onsubmit=async e=>{e.preventDefault();try{localStorage.setItem(REM_KEY,$
   try{S=await auth('token?grant_type=password',{email:$('le').value.trim(),password:$('lp').value});store.set('rad_s',S);start()}
   catch(er){$('lerr').textContent=/invalid/i.test(er.message)?'البريد أو كلمة المرور غير صحيحة':er.message}
   $('lb').disabled=false};
-function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);resetCloudStatus();
+function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();
   $('app').classList.add('hide');$('login').classList.remove('hide')}
 $('logout').onclick=logout;
-function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
+function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
 let auto=setInterval(()=>{if(!S||document.hidden||!$('modal').classList.contains('hide'))return;
   fetchCloudStatus();if(tab=='ses')loadSes(true);else if(tab=='cards')loadUsers(true);else if(['home','nets'].includes(tab))load(tab)},20000);
 // ── القائمة الجانبية
@@ -44,4 +44,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 let instEv=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instbtn').classList.remove('hide')});
 $('instbtn').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice.catch(()=>{});instEv=null;$('instbtn').classList.add('hide')};
 window.addEventListener('appinstalled',()=>{$('instbtn').classList.add('hide');toast('تم تثبيت إدارة الراديوس كتطبيق')});
-S=store.get('rad_s');if(!window.__SUPER&&S&&S.rt)token().then(start).catch(()=>{S=null;store.set('rad_s',null)});
+S=store.get('rad_s');
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!window.__SUPER&&S&&S.rt)token().then(start).catch(()=>{S=null;store.set('rad_s',null)});
+},{once:true});

@@ -1,16 +1,27 @@
 // ── التنقل
 let tab='home';
 document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>show(a.dataset.t));
-function show(t){tab=t;document.querySelectorAll('#nav a').forEach(a=>{const active=a.dataset.t==t;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+function show(t){tab=t;if(typeof TITLES!=='undefined')$('ptitle').textContent=TITLES[t]||'';document.querySelectorAll('#nav a').forEach(a=>{const active=a.dataset.t==t;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
 $('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 
-let OV=null;
+let OV=null,overviewPending=null;
 async function load(t){
+  const generation=cloudGeneration;
   try{
-    if(t=='home'||t=='nets'||t=='fix'||!OV){OV=await rpc('radius_admin_overview');renderOV()}
+    if(t=='home'||t=='nets'||t=='fix'||!OV){
+      if(!overviewPending||overviewPending.generation!==generation){
+        const entry={generation,promise:rpc('radius_admin_overview')};
+        overviewPending=entry;
+        entry.promise.then(()=>{if(overviewPending===entry)overviewPending=null},()=>{if(overviewPending===entry)overviewPending=null});
+      }
+      const data=await overviewPending.promise;
+      if(generation!==cloudGeneration||!S)return;
+      OV=data;renderOV();
+    }
+    if(generation!==cloudGeneration||!S||t!==tab)return;
     fetchCloudStatus();
-    if(t=='home')loadDash();
+    if(t=='home')await loadDash();
     if(t=='ses')loadSes();
     if(t=='log')loadLog();
     if(t=='plans')loadPlans();
@@ -20,7 +31,7 @@ async function load(t){
     if(t=='sales')loadSales();
     if(t=='sub')loadSub();
     if(t=='fix')loadStale();
-  }catch(e){toast(e.message)}
+  }catch(e){if(generation===cloudGeneration&&S){toast(e.message);const n=document.getElementById('nd-notice');if(t==='home'&&n){n.hidden=false;n.textContent='تعذر تحديث لوحة المعلومات. اضغط زر التحديث للمحاولة مجدداً.';}}}
 }
 
 // ── الحالة
