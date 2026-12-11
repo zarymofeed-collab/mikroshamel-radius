@@ -65,7 +65,7 @@ function paintCloudStatus(){
   if(pd)pd.className='pd '+t.state;
   if(st){st.textContent=t.label;st.title=t.detail;st.closest('.r').title=t.detail;}
   const card=document.querySelector('#sys [data-cloud-status]');
-  if(card){const d=cloudCardDetails();card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.title=d.title;card.querySelector('.tunnel-detail').textContent=d.own;card.querySelector('.service-latency-value').textContent=d.ms===null?'غير متاح':latencyText(d.ms);}
+  if(card){card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.title=t.label;}
 }
 function fetchCloudStatus(force=false){
   if(!S||cloudPending)return cloudPending;
@@ -99,17 +99,17 @@ function radiusReadings(o){
   return {main:radiusServiceReading(o?.radius_servers?.main??o?.server),backup:radiusServiceReading(o?.radius_servers?.backup)};
 }
 function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail='',id=''){
-  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${cloud&&ms===null?'غير متاح':latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
+  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${cloud&&ms===null?'غير متاح':latencyText(ms)}</strong></div>`:''}</div></div>`;
 }
 function renderServiceCards(o){
   const {main,backup}=radiusReadings(o);
-  const cloud=tunnelStatus(),d=cloudCardDetails();
+  const cloud=tunnelStatus();
   const hint='زمن استعلام قاعدة البيانات من وكيل خادم FreeRADIUS؛ ليس زمن مصادقة MikroTik أو طلب المتصفح';
   return [
     serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'زمن الاستجابة إلى قاعدة البيانات',main.ms,hint,false,'','main'),
     serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'زمن الاستجابة إلى قاعدة البيانات',backup.ms,hint,false,'','backup'),
     serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات',false,'','db'),
-    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن الوصول (Ping)',d.ms,d.title,true,d.own,'cloud')
+    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'',null,cloud.label,true,'','cloud')
   ].join('');
 }
 function renderOV(){
