@@ -87,24 +87,27 @@ function fetchCloudStatus(force=false){
 function resetCloudStatus(){cloudGeneration++;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
 
 function radiusServiceReading(s){
-  const age=latencyValue(s?.age);
-  if(!s||age===null||age>=180)return {state:'off',label:s?'بيانات قديمة':'غير معروف',ms:null};
-  const state=s.radius==='active'?'ok':['inactive','failed','stopped','down'].includes(s.radius)?'bad':'warn';
-  return {state,label:state==='ok'?'يعمل':state==='bad'?'متوقف':'غير مؤكد',ms:latencyValue(s.db_ms)};
+  const age=latencyValue(s?.age),ms=latencyValue(s?.db_ms??s?.info?.db_ms);
+  if(!s||age===null||age>=180)return {state:'off',label:s?'قياس قديم':'غير متاح',ms:null,last:ms};
+  const service=s.radius??s.info?.radius;
+  const state=service==='active'?'ok':['inactive','failed','stopped','down'].includes(service)?'bad':'warn';
+  return {state,label:state==='ok'?'يعمل':state==='bad'?'متوقف':'غير مؤكد',ms,last:null};
 }
-function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail=''){
-  return `<div class="card service-status-card"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
+function radiusReadings(o){
+  return {main:radiusServiceReading(o?.radius_servers?.main??o?.server),backup:radiusServiceReading(o?.radius_servers?.backup)};
+}
+function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail='',id=''){
+  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
 }
 function renderServiceCards(o){
-  const main=radiusServiceReading(o.radius_servers?.main || (o.server?{age:o.server.age,radius:o.server.info?.radius,db_ms:o.server.info?.db_ms}:null));
-  const backup=radiusServiceReading(o.radius_servers?.backup);
+  const {main,backup}=radiusReadings(o);
   const cloud=tunnelStatus(),d=cloudCardDetails();
   const hint='زمن استعلام قاعدة البيانات من وكيل خادم FreeRADIUS؛ ليس زمن مصادقة MikroTik أو طلب المتصفح';
   return [
-    serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'إلى قاعدة البيانات',main.ms,hint),
-    serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'إلى قاعدة البيانات',backup.ms,hint),
-    serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات'),
-    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن فحص API',d.ms,d.title,true,d.own)
+    serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'زمن الاستجابة إلى قاعدة البيانات',main.ms,hint,false,'','main'),
+    serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'زمن الاستجابة إلى قاعدة البيانات',backup.ms,hint,false,'','backup'),
+    serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات',false,'','db'),
+    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن فحص API',d.ms,d.title,true,d.own,'cloud')
   ].join('');
 }
 function renderOV(){

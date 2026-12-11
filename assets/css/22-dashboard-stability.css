@@ -28,15 +28,6 @@ html body #app main #t-home .nd-heading h2{font-size:18px;line-height:1.5;margin
 #t-home .nd-heading #upd{font-size:11px!important;position:static!important;color:var(--dim)!important}
 #nd-notice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:14px;margin-bottom:12px;border:1px solid var(--border);border-radius:12px;font-size:13px;color:var(--text);min-height:56px}
 #nd-notice[hidden]{display:none!important}
-html body #app main #t-home #sys{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:0 0 14px!important}
-html body #app main #t-home #sys>.card{padding:10px 8px!important;min-height:94px!important;gap:5px!important}
-html body #app main #t-home #sys>.card:nth-child(n+4){display:none!important}
-html body #app main #t-home #sys>.card b{font-size:14px!important;line-height:1.5!important;word-break:normal!important;overflow-wrap:normal!important}
-html body #app main #t-home #sys>.card span:not(.dot){font-size:11px!important;line-height:1.5!important}
-html body #app main #t-home #sys .tunnel-detail{font-size:10px!important;line-height:1.5!important;display:block;overflow-wrap:normal!important}
-html body #app main #t-home #sys>.card:has(.dot.off) b{color:var(--dim)!important}
-html body #app main #t-home #sys>.card:has(.dot.warn) b{color:#eab308!important}
-html body #app main #t-home #sys>.card:has(.dot.bad) b{color:#f87171!important}
 html body #app main #nd{min-width:0;width:100%;max-width:100%}
 html body #app main #nd .nt{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))!important;gap:10px!important}
 html body #app main #nd .tl{display:grid!important;grid-template-columns:36px minmax(0,1fr)!important;align-items:center!important;gap:10px!important;min-height:104px!important;padding:12px!important;box-sizing:border-box!important;min-width:0!important}
@@ -99,43 +90,14 @@ html body #app main #t-sales .tw td:not(:last-child){border-bottom:1px solid var
 html body #app main #t-sales .tw td:before{font-size:12px!important;line-height:1.5!important}
 }
 @media screen and (max-width:420px){
-html body #app main #t-home #sys{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-html body #app main #t-home #sys>[data-cloud-status]{grid-column:1/-1;grid-row:2;min-height:74px!important}
-html body #app main #t-home #sys .tunnel-detail{font-size:11px!important}
 html body #app main #nd .tl span{font-size:12px!important}
 }
 
 @media screen{
-html body #app main #t-home #sys>.card>div{width:100%;min-width:0;text-align:center}
-html body #app main #t-home #sys .service-latency{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:6px;line-height:1.4;min-width:0}
-html body #app main #t-home #sys .service-latency small{font-size:10px!important;color:var(--dim)!important;white-space:normal}
-html body #app main #t-home #sys .service-latency-value{display:block;font-size:14px!important;font-weight:800;color:var(--text)!important;white-space:nowrap;font-variant-numeric:tabular-nums}
-html body #app main #t-home #sys .tunnel-detail:empty{display:none!important}
-html body #app main #t-home #sys .tunnel-detail{margin-top:5px;font-size:11px!important}
 }
 
 /* Dual RADIUS measurements and explicit theme contrast. Screen only. */
 @media screen {
-html body #app main #t-home #sys{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-html body #app main #t-home #sys>.service-status-card{display:flex!important;grid-column:auto!important;grid-row:auto!important;min-height:116px!important;min-width:0!important;padding:12px 8px!important}
-html body #app main #t-home #sys>.service-status-card>div{width:100%;min-width:0}
-html body #app main #t-home #sys>.service-status-card span:not(.dot){font-size:12px!important;line-height:1.5!important;overflow-wrap:normal!important}
-html body #app main #t-home #sys>.service-status-card .service-latency-value{font-size:17px!important;line-height:1.4!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card{background:#ffffff!important;border-color:#cbdbe8!important;color:#17324d!important;box-shadow:0 3px 10px #17324d0d!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card span:not(.dot),html[data-theme="light"] body #app main #t-home #sys>.service-status-card .service-latency small,html[data-theme="light"] body #app main #t-home #sys>.service-status-card .tunnel-detail{color:#435c73!important;opacity:1!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card .service-latency-value{color:#102a43!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.ok) b{color:#087453!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.warn) b{color:#885900!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.bad) b{color:#b4233c!important}
-html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.off) b{color:#52677c!important}
-html[data-theme="dark"] body #app main #t-home #sys>.service-status-card .service-latency-value{color:#f1f7ff!important}
-html[data-theme="dark"] body #app main #t-home #sys>.service-status-card .service-latency small{color:#b4c9db!important}
-html body #side #nav a,html body #side #nav .nb{user-select:none;-webkit-user-select:none}
-html[data-theme="light"] body #side #nav a .nb.on{background:#dceaf5!important;color:#17324d!important;opacity:1!important}
-html[data-theme="light"] body #side #nav a .nb.g.on{background:#c8f2e0!important;color:#075b43!important}
-html[data-theme="light"] body #side #nav a .nb.r.on{background:#ffe0e6!important;color:#a51d3b!important}
-html[data-theme="light"] body #side #nav a .nb.y.on{background:#fff0c6!important;color:#7d5000!important}
 }
 @media screen and (max-width:999px){
-html body #app main #t-home #sys{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }

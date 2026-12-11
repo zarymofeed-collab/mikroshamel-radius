@@ -32,9 +32,13 @@ function sideBadges(o){
   const on=o.nas.reduce((a,n)=>a+n.online,0),bad=o.nas.reduce((a,n)=>a+n.bad_today,0),st=o.nas.reduce((a,n)=>a+n.stale,0);
   nb('nb-nets',o.nas.length,o.nas.length);nb('nb-ses',on,on);nb('nb-log',bad,bad);nb('nb-fix',st,st);
   nb('nb-cards',o.cards.total>999?(o.cards.total/1000).toFixed(1)+'k':o.cards.total,o.cards.total);nb('nb-plans',o.plans,o.plans);
-  const sv=o.server,inf=sv?.info||{},alive=sv&&sv.age<180,tunnel=tunnelStatus(sv);
-  const rOk=alive&&inf.radius=='active';
-  $('pd-rad').className='pd '+(!sv?'':rOk?'ok':'bad');$('st-rad').textContent=!sv?'—':!alive?'لا يرسل':rOk?'يعمل':'متوقف';
+  const {main,backup}=radiusReadings(o),tunnel=tunnelStatus();
+  for(const [id,r] of [['rad',main],['rad-backup',backup]]){
+    const dot=$('pd-'+id),status=$('st-'+id),ms=$('ms-'+id);
+    if(dot)dot.className='pd '+r.state;
+    if(status)status.textContent=r.label;
+    if(ms)ms.textContent=latencyText(r.ms);
+  }
   $('pd-wg').className='pd '+tunnel.state;$('st-wg').textContent=tunnel.label;$('st-wg').title=tunnel.detail;
   $('st-wg').closest('.r').title=tunnel.detail;
   $('role').textContent='مدير الشبكة';
