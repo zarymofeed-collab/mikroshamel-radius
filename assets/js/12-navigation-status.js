@@ -5,7 +5,7 @@ function show(t){tab=t;if(typeof TITLES!=='undefined')$('ptitle').textContent=TI
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
 $('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 
-let OV=null,overviewPending=null,overviewLatency=null;
+let OV=null,overviewPending=null;
 function latencyValue(v){if(v===null||v===undefined||v===''||typeof v==='boolean')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n):null;}
 function latencyText(v){const n=latencyValue(v);return n===null?'—':n+' ms';}
 async function load(t){
@@ -13,14 +13,13 @@ async function load(t){
   try{
     if(t=='home'||t=='nets'||t=='fix'||!OV){
       if(!overviewPending||overviewPending.generation!==generation){
-        const started=performance.now();
-        const entry={generation,promise:rpc('radius_admin_overview').then(data=>({data,ms:performance.now()-started}))};
+        const entry={generation,promise:rpc('radius_admin_overview')};
         overviewPending=entry;
         entry.promise.then(()=>{if(overviewPending===entry)overviewPending=null},()=>{if(overviewPending===entry)overviewPending=null});
       }
       const result=await overviewPending.promise;
       if(generation!==cloudGeneration||!S)return;
-      overviewLatency=result.ms;OV=result.data;renderOV();
+      OV=result;renderOV();
     }
     if(generation!==cloudGeneration||!S||t!==tab)return;
     fetchCloudStatus();
@@ -85,29 +84,32 @@ function fetchCloudStatus(force=false){
   paintCloudStatus();
   return cloudPending;
 }
-function resetCloudStatus(){cloudGeneration++;overviewLatency=null;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
+function resetCloudStatus(){cloudGeneration++;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
 
+function radiusServiceReading(s){
+  const age=latencyValue(s?.age);
+  if(!s||age===null||age>=180)return {state:'off',label:s?'بيانات قديمة':'غير معروف',ms:null};
+  const state=s.radius==='active'?'ok':['inactive','failed','stopped','down'].includes(s.radius)?'bad':'warn';
+  return {state,label:state==='ok'?'يعمل':state==='bad'?'متوقف':'غير مؤكد',ms:latencyValue(s.db_ms)};
+}
+function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail=''){
+  return `<div class="card service-status-card"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
+}
+function renderServiceCards(o){
+  const main=radiusServiceReading(o.radius_servers?.main || (o.server?{age:o.server.age,radius:o.server.info?.radius,db_ms:o.server.info?.db_ms}:null));
+  const backup=radiusServiceReading(o.radius_servers?.backup);
+  const cloud=tunnelStatus(),d=cloudCardDetails();
+  const hint='زمن استعلام قاعدة البيانات من وكيل خادم FreeRADIUS؛ ليس زمن مصادقة MikroTik أو طلب المتصفح';
+  return [
+    serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'إلى قاعدة البيانات',main.ms,hint),
+    serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'إلى قاعدة البيانات',backup.ms,hint),
+    serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات'),
+    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن فحص API',d.ms,d.title,true,d.own)
+  ].join('');
+}
 function renderOV(){
   const o=OV;$('upd').textContent='آخر تحديث '+fmtT(o.now).slice(11);
-  const sv=o.server,inf=sv?.info||{};
-  const alive=sv&&sv.age<180;
-  let h='';
-  h+=sysCard('سيرفر الراديوس',!sv?'off':!alive?'bad':inf.radius=='active'?'ok':'bad',!sv?'لا توجد بيانات':!alive?'لا يرسل':inf.radius=='active'?'يعمل':'متوقف',sv?'آخر نبضة '+ago(sv.at):'ثبّت وكيل السيرفر');
-  const tunnel=tunnelStatus(sv);
-  h+=sysCard('سيرفر السحابة',tunnel.state,tunnel.label,esc(tunnel.detail));
-  h+=sysCard('قاعدة الكروت','ok','تعمل',inf.db_ms!=null?`استجابة السيرفر ${inf.db_ms} ms`:'');
-  const la=o.nas.map(n=>n.last_auth).filter(Boolean).sort().pop();
-  h+=sysCard('آخر طلب دخول',la&&(Date.now()-new Date(la))<3600e3?'ok':'warn',la?ago(la):'—',la?fmtT(la):'');
-  const on=o.nas.reduce((a,n)=>a+n.online,0);
-  h+=sysCard('المتصلون الآن','ok',on,`${o.nas.length} شبكة`);
-  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>{
-    const cloud=t==='سيرفر السحابة',radius=t==='سيرفر الراديوس',db=t==='قاعدة الكروت';
-    const detail=cloud?cloudCardDetails():null;
-    const measured=cloud?detail.ms:radius?overviewLatency:db&&alive?latencyValue(inf.db_ms):null;
-    const label=cloud?'زمن الفحص':radius?'زمن طلب الحالة':db?'زمن الاستجابة':'';
-    const hint=cloud?detail.title:radius?'زمن استعلام حالة الراديوس من المتصفح، وليس RTT لبروتوكول RADIUS':db?'زمن استعلام قاعدة البيانات من وكيل السيرفر':'';
-    return `<div class="card"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${label?`<div class="service-latency"><small>${label}</small><strong class="service-latency-value" dir="ltr">${latencyText(measured)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail.own)}</small>`:''}</div></div>`;
-  });sideBadges(o);
+  $('sys').innerHTML=renderServiceCards(o);sideBadges(o);
   const c=o.cards;
   $('cardstats').innerHTML=[['الكل',c.total,'var(--blue)'],['مستخدمة',c.used,'var(--green)'],['جديدة',c.new,'#C99A0A'],['منتهية',c.expired,'var(--red)'],['معطلة',c.disabled,'var(--faint)'],['الباقات',o.plans,'var(--purple)']]
     .map(x=>`<div class="card stat"><div class="l">${x[0]}</div><div class="v" style="color:${x[2]}">${x[1]}</div></div>`).join('');

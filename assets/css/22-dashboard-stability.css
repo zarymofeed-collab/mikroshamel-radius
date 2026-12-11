@@ -113,3 +113,29 @@ html body #app main #t-home #sys .service-latency-value{display:block;font-size:
 html body #app main #t-home #sys .tunnel-detail:empty{display:none!important}
 html body #app main #t-home #sys .tunnel-detail{margin-top:5px;font-size:11px!important}
 }
+
+/* Dual RADIUS measurements and explicit theme contrast. Screen only. */
+@media screen {
+html body #app main #t-home #sys{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body #app main #t-home #sys>.service-status-card{display:flex!important;grid-column:auto!important;grid-row:auto!important;min-height:116px!important;min-width:0!important;padding:12px 8px!important}
+html body #app main #t-home #sys>.service-status-card>div{width:100%;min-width:0}
+html body #app main #t-home #sys>.service-status-card span:not(.dot){font-size:12px!important;line-height:1.5!important;overflow-wrap:normal!important}
+html body #app main #t-home #sys>.service-status-card .service-latency-value{font-size:17px!important;line-height:1.4!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card{background:#ffffff!important;border-color:#cbdbe8!important;color:#17324d!important;box-shadow:0 3px 10px #17324d0d!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card span:not(.dot),html[data-theme="light"] body #app main #t-home #sys>.service-status-card .service-latency small,html[data-theme="light"] body #app main #t-home #sys>.service-status-card .tunnel-detail{color:#435c73!important;opacity:1!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card .service-latency-value{color:#102a43!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.ok) b{color:#087453!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.warn) b{color:#885900!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.bad) b{color:#b4233c!important}
+html[data-theme="light"] body #app main #t-home #sys>.service-status-card:has(.dot.off) b{color:#52677c!important}
+html[data-theme="dark"] body #app main #t-home #sys>.service-status-card .service-latency-value{color:#f1f7ff!important}
+html[data-theme="dark"] body #app main #t-home #sys>.service-status-card .service-latency small{color:#b4c9db!important}
+html body #side #nav a,html body #side #nav .nb{user-select:none;-webkit-user-select:none}
+html[data-theme="light"] body #side #nav a .nb.on{background:#dceaf5!important;color:#17324d!important;opacity:1!important}
+html[data-theme="light"] body #side #nav a .nb.g.on{background:#c8f2e0!important;color:#075b43!important}
+html[data-theme="light"] body #side #nav a .nb.r.on{background:#ffe0e6!important;color:#a51d3b!important}
+html[data-theme="light"] body #side #nav a .nb.y.on{background:#fff0c6!important;color:#7d5000!important}
+}
+@media screen and (max-width:999px){
+html body #app main #t-home #sys{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
