@@ -1056,7 +1056,7 @@ html[data-theme="light"] #nd .pn .leg span { color:#526981 !important; -webkit-t
   </nav>
   <div class="sb-st">
     <div class="r"><span class="pd" id="pd-rad"></span>سيرفر الراديوس<b id="st-rad">—</b></div>
-    <div class="r"><span class="pd" id="pd-wg"></span>النفق<b id="st-wg">—</b></div>
+    <div class="r"><span class="pd" id="pd-wg"></span>سيرفر السحابة<b id="st-wg">—</b></div>
     <div class="r"><span class="pd ok"></span>قاعدة الكروت<b>تعمل</b></div>
   </div>
   <div class="sb-inst hide" id="instbtn">⬇ تثبيت كتطبيق</div>
@@ -1559,12 +1559,13 @@ let tab='home';
 document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>show(a.dataset.t));
 function show(t){tab=t;document.querySelectorAll('#nav a').forEach(a=>{const active=a.dataset.t==t;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
   document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
-$('refresh').onclick=()=>load(tab);
+$('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 
 let OV=null;
 async function load(t){
   try{
     if(t=='home'||t=='nets'||t=='fix'||!OV){OV=await rpc('radius_admin_overview');renderOV()}
+    fetchCloudStatus();
     if(t=='home')loadDash();
     if(t=='ses')loadSes();
     if(t=='log')loadLog();
@@ -1580,19 +1581,46 @@ async function load(t){
 
 // ── الحالة
 function sysCard(title,state,val,sub){return `<div class="card stat"><div class="l"><span class="dot ${state}"></span>${title}</div><div class="v">${val}</div><div class="s">${sub||''}</div></div>`}
-function tunnelStatus(sv){
-  const num=v=>v===null||v===undefined||v===''||typeof v==='boolean'?null:Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
-  const age=num(sv?.age),inf=sv?.info||{},hs=num(inf.wg_handshake_age);
-  if(!sv||age===null||age>=180)return {state:'off',label:'غير معروف',detail:'لا توجد نبضة مراقبة حديثة'};
-  const wg=String(inf.wg||'').trim().toLowerCase();
-  if(['inactive','failed','stopped','down','disabled'].includes(wg))return {state:'bad',label:'متوقف',detail:'خدمة WireGuard غير نشطة'};
-  if(hs!==null&&hs<180&&(wg==='active'||wg==='up'))return {state:'ok',label:'مصافحة حديثة',detail:'آخر مصافحة قبل '+Math.floor(hs)+' ثانية'};
-  if(hs!==null&&hs>=180){
-    const period=hs>=86400?Math.floor(hs/86400)+' يوم':hs>=3600?Math.floor(hs/3600)+' ساعة':Math.floor(hs/60)+' دقيقة';
-    return {state:'warn',label:'يحتاج تحقق',detail:(wg==='active'||wg==='up'?'الخدمة نشطة؛ ':'')+'آخر مصافحة منذ '+period+'؛ الاتصال غير مؤكد'};
-  }
-  return {state:'warn',label:'غير مؤكد',detail:'لا تتوفر قياسات كافية لحالة النفق'};
+let cloudReading=null,cloudPending=null,cloudLastAttempt=0,cloudGeneration=0;
+function tunnelStatus(){
+  const r=cloudReading;
+  const age=r?Date.now()-Date.parse(r.checked_at):Infinity;
+  if(!r||!Number.isFinite(age)||age>150000||age< -30000)return {state:'off',label:cloudPending?'جاري الفحص':'غير معروف',detail:'بانتظار فحص سيرفر السحابة الحالي'};
+  const own=Number.isInteger(r.registered)&&Number.isInteger(r.online)?' • أنفاق حسابك المتصلة '+r.online+' من '+r.registered:'';
+  if(r.state==='reachable')return {state:'ok',label:'يعمل',detail:'نجح الاتصال بسيرفر CHR وقراءة جلسات PPP'+own};
+  if(r.state==='partial')return {state:'warn',label:'اتصال جزئي',detail:'تعذر فحص بعض خوادم السحابة'+own};
+  if(r.state==='unreachable')return {state:'bad',label:'تعذر الاتصال',detail:'فشل فحص API لسيرفر CHR؛ لا يعني ذلك بالضرورة توقف جميع الأنفاق'};
+  if(r.state==='not_configured')return {state:'off',label:'غير مهيأ',detail:'لا يوجد سيرفر سحابة مفعّل'};
+  return {state:'warn',label:'الفحص غير متاح',detail:'لم تتوفر نتيجة فحص مؤكدة'};
 }
+function paintCloudStatus(){
+  const t=tunnelStatus(),pd=$('pd-wg'),st=$('st-wg');
+  if(pd)pd.className='pd '+t.state;
+  if(st){st.textContent=t.label;st.title=t.detail;st.closest('.r').title=t.detail;}
+  const card=document.querySelector('#sys [data-cloud-status]');
+  if(card){card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.querySelector('.tunnel-detail').textContent=t.detail;}
+}
+function fetchCloudStatus(force=false){
+  if(!S||cloudPending)return cloudPending;
+  if(!force&&Date.now()-cloudLastAttempt<60000){paintCloudStatus();return;}
+  cloudLastAttempt=Date.now();
+  const generation=cloudGeneration;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+  cloudPending=(async()=>{
+    try{
+      const jwt=await token();
+      const response=await fetch(SB+'/functions/v1/radius-cloud-status',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:controller.signal});
+      const data=await response.json();
+      if(!response.ok||!['reachable','partial','unreachable','not_configured'].includes(data.state)||!Number.isFinite(Date.parse(data.checked_at)))throw new Error('status unavailable');
+      if(generation===cloudGeneration&&S)cloudReading=data;
+    }catch(e){if(generation===cloudGeneration&&S)cloudReading={state:'unavailable',checked_at:new Date().toISOString()};}
+    finally{clearTimeout(timer);if(generation===cloudGeneration){cloudPending=null;paintCloudStatus();}}
+  })();
+  paintCloudStatus();
+  return cloudPending;
+}
+function resetCloudStatus(){cloudGeneration++;cloudReading=null;cloudPending=null;cloudLastAttempt=0;paintCloudStatus();}
+
 function renderOV(){
   const o=OV;$('upd').textContent='آخر تحديث '+fmtT(o.now).slice(11);
   const sv=o.server,inf=sv?.info||{};
@@ -1600,13 +1628,13 @@ function renderOV(){
   let h='';
   h+=sysCard('سيرفر الراديوس',!sv?'off':!alive?'bad':inf.radius=='active'?'ok':'bad',!sv?'لا توجد بيانات':!alive?'لا يرسل':inf.radius=='active'?'يعمل':'متوقف',sv?'آخر نبضة '+ago(sv.at):'ثبّت وكيل السيرفر');
   const tunnel=tunnelStatus(sv);
-  h+=sysCard('النفق إلى سيرفر السحابة',tunnel.state,tunnel.label,esc(tunnel.detail));
+  h+=sysCard('سيرفر السحابة',tunnel.state,tunnel.label,esc(tunnel.detail));
   h+=sysCard('قاعدة الكروت','ok','تعمل',inf.db_ms!=null?`استجابة السيرفر ${inf.db_ms} ms`:'');
   const la=o.nas.map(n=>n.last_auth).filter(Boolean).sort().pop();
   h+=sysCard('آخر طلب دخول',la&&(Date.now()-new Date(la))<3600e3?'ok':'warn',la?ago(la):'—',la?fmtT(la):'');
   const on=o.nas.reduce((a,n)=>a+n.online,0);
   h+=sysCard('المتصلون الآن','ok',on,`${o.nas.length} شبكة`);
-  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>`<div class="card"><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${t==='النفق إلى سيرفر السحابة'&&sb?`<small class="tunnel-detail">${sb}</small>`:''}</div></div>`);sideBadges(o);
+  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>`<div class="card"${t==='سيرفر السحابة'?' data-cloud-status':''}><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${t==='سيرفر السحابة'?`<small class="tunnel-detail">${sb}</small>`:''}</div></div>`);sideBadges(o);
   const c=o.cards;
   $('cardstats').innerHTML=[['الكل',c.total,'var(--blue)'],['مستخدمة',c.used,'var(--green)'],['جديدة',c.new,'#C99A0A'],['منتهية',c.expired,'var(--red)'],['معطلة',c.disabled,'var(--faint)'],['الباقات',o.plans,'var(--purple)']]
     .map(x=>`<div class="card stat"><div class="l">${x[0]}</div><div class="v" style="color:${x[2]}">${x[1]}</div></div>`).join('');
@@ -2330,19 +2358,19 @@ $('lf').onsubmit=async e=>{e.preventDefault();try{localStorage.setItem(REM_KEY,$
   try{S=await auth('token?grant_type=password',{email:$('le').value.trim(),password:$('lp').value});store.set('rad_s',S);start()}
   catch(er){$('lerr').textContent=/invalid/i.test(er.message)?'البريد أو كلمة المرور غير صحيحة':er.message}
   $('lb').disabled=false};
-function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);
+function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);resetCloudStatus();
   $('app').classList.add('hide');$('login').classList.remove('hide')}
 $('logout').onclick=logout;
-function start(){if(window.__SUPER){location.reload();return}$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
+function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
 let auto=setInterval(()=>{if(!S||document.hidden||!$('modal').classList.contains('hide'))return;
-  if(tab=='ses')loadSes(true);else if(tab=='cards')loadUsers(true);else if(['home','nets'].includes(tab))load(tab)},20000);
+  fetchCloudStatus();if(tab=='ses')loadSes(true);else if(tab=='cards')loadUsers(true);else if(['home','nets'].includes(tab))load(tab)},20000);
 // ── القائمة الجانبية
 const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',sub:'الاشتراك',fix:'حل المشاكل'};
 function side(open){
   const drawer=$('side');
   drawer.classList.toggle('open',open);$('scrim').classList.toggle('open',open);
   $('menu').setAttribute('aria-expanded',String(open));
-  if(open){drawer.scrollTop=0;$('nav').scrollTop=0;}
+  if(open){drawer.scrollTop=0;$('nav').scrollTop=0;fetchCloudStatus();}
 }
 $('menu').onclick=()=>side(true);$('sclose').onclick=()=>side(false);$('scrim').onclick=()=>side(false);
 $('logout2').onclick=()=>{side(false);logout()};

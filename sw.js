@@ -1,5 +1,5 @@
 // الشبكة أولاً؛ الصفحة المحفوظة عند انقطاع الإنترنت. لا يمسّ طلبات Supabase.
-const C='shamel-pwa-v4';
+const C='shamel-pwa-v5';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys()){if(k.startsWith('shamel-pwa-')&&k!==C)await caches.delete(k)}await self.clients.claim()})()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin||r.headers.has('Authorization'))return;
