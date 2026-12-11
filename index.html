@@ -1024,7 +1024,7 @@ html[data-theme="light"] #nd .pn .leg span { color:#526981 !important; -webkit-t
 <div id="app" class="hide">
 <header>
   <div class="hrow">
-    <button class="btn" id="menu" title="القائمة"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
+    <button class="btn" id="menu" title="القائمة" aria-label="القائمة" aria-controls="side" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg></button>
     <div class="t"><b id="ptitle">لوحة مدير الشبكة</b><span id="who"></span></div>
     <button class="btn bg" id="refresh" title="تحديث">⟳<span class="tx"> تحديث</span></button>
     <button class="btn br" id="logout" title="خروج">⎋<span class="tx"> خروج</span></button>
@@ -1557,8 +1557,8 @@ async function subReq(code){
 // ── التنقل
 let tab='home';
 document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>show(a.dataset.t));
-function show(t){tab=t;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t==t));
-  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));load(t)}
+function show(t){tab=t;document.querySelectorAll('#nav a').forEach(a=>{const active=a.dataset.t==t;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
 $('refresh').onclick=()=>load(tab);
 
 let OV=null;
@@ -1580,20 +1580,33 @@ async function load(t){
 
 // ── الحالة
 function sysCard(title,state,val,sub){return `<div class="card stat"><div class="l"><span class="dot ${state}"></span>${title}</div><div class="v">${val}</div><div class="s">${sub||''}</div></div>`}
+function tunnelStatus(sv){
+  const num=v=>v===null||v===undefined||v===''||typeof v==='boolean'?null:Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
+  const age=num(sv?.age),inf=sv?.info||{},hs=num(inf.wg_handshake_age);
+  if(!sv||age===null||age>=180)return {state:'off',label:'غير معروف',detail:'لا توجد نبضة مراقبة حديثة'};
+  const wg=String(inf.wg||'').trim().toLowerCase();
+  if(['inactive','failed','stopped','down','disabled'].includes(wg))return {state:'bad',label:'متوقف',detail:'خدمة WireGuard غير نشطة'};
+  if(hs!==null&&hs<180&&(wg==='active'||wg==='up'))return {state:'ok',label:'مصافحة حديثة',detail:'آخر مصافحة قبل '+Math.floor(hs)+' ثانية'};
+  if(hs!==null&&hs>=180){
+    const period=hs>=86400?Math.floor(hs/86400)+' يوم':hs>=3600?Math.floor(hs/3600)+' ساعة':Math.floor(hs/60)+' دقيقة';
+    return {state:'warn',label:'يحتاج تحقق',detail:(wg==='active'||wg==='up'?'الخدمة نشطة؛ ':'')+'آخر مصافحة منذ '+period+'؛ الاتصال غير مؤكد'};
+  }
+  return {state:'warn',label:'غير مؤكد',detail:'لا تتوفر قياسات كافية لحالة النفق'};
+}
 function renderOV(){
   const o=OV;$('upd').textContent='آخر تحديث '+fmtT(o.now).slice(11);
   const sv=o.server,inf=sv?.info||{};
   const alive=sv&&sv.age<180;
   let h='';
   h+=sysCard('سيرفر الراديوس',!sv?'off':!alive?'bad':inf.radius=='active'?'ok':'bad',!sv?'لا توجد بيانات':!alive?'لا يرسل':inf.radius=='active'?'يعمل':'متوقف',sv?'آخر نبضة '+ago(sv.at):'ثبّت وكيل السيرفر');
-  const hs=inf.wg_handshake_age;
-  h+=sysCard('النفق إلى سيرفر السحابة',!alive?'off':hs!=null&&hs<180?'ok':'bad',!alive?'—':hs!=null&&hs<180?'متصل':'منقطع',!alive?'':(hs!=null?'آخر مصافحة قبل '+hs+' ث':'')+(inf.ping_ms!=null?` • ping ${inf.ping_ms} ms`:''));
+  const tunnel=tunnelStatus(sv);
+  h+=sysCard('النفق إلى سيرفر السحابة',tunnel.state,tunnel.label,esc(tunnel.detail));
   h+=sysCard('قاعدة الكروت','ok','تعمل',inf.db_ms!=null?`استجابة السيرفر ${inf.db_ms} ms`:'');
   const la=o.nas.map(n=>n.last_auth).filter(Boolean).sort().pop();
   h+=sysCard('آخر طلب دخول',la&&(Date.now()-new Date(la))<3600e3?'ok':'warn',la?ago(la):'—',la?fmtT(la):'');
   const on=o.nas.reduce((a,n)=>a+n.online,0);
   h+=sysCard('المتصلون الآن','ok',on,`${o.nas.length} شبكة`);
-  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>`<div class="card"><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b></div></div>`);sideBadges(o);
+  $('sys').innerHTML=h.replace(/<div class="card stat"><div class="l"><span class="dot (\w+)"><\/span>([^<]*)<\/div><div class="v">([^<]*)<\/div><div class="s">([^<]*)<\/div><\/div>/g,(m,d,t,v,sb)=>`<div class="card"><span class="dot ${d}"></span><div><span>${t}</span><b>${v}</b>${t==='النفق إلى سيرفر السحابة'&&sb?`<small class="tunnel-detail">${sb}</small>`:''}</div></div>`);sideBadges(o);
   const c=o.cards;
   $('cardstats').innerHTML=[['الكل',c.total,'var(--blue)'],['مستخدمة',c.used,'var(--green)'],['جديدة',c.new,'#C99A0A'],['منتهية',c.expired,'var(--red)'],['معطلة',c.disabled,'var(--faint)'],['الباقات',o.plans,'var(--purple)']]
     .map(x=>`<div class="card stat"><div class="l">${x[0]}</div><div class="v" style="color:${x[2]}">${x[1]}</div></div>`).join('');
@@ -2324,11 +2337,20 @@ function start(){if(window.__SUPER){location.reload();return}$('login').classLis
 let auto=setInterval(()=>{if(!S||document.hidden||!$('modal').classList.contains('hide'))return;
   if(tab=='ses')loadSes(true);else if(tab=='cards')loadUsers(true);else if(['home','nets'].includes(tab))load(tab)},20000);
 // ── القائمة الجانبية
-const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',fix:'حل المشاكل'};
-function side(open){$('side').classList.toggle('open',open);$('scrim').classList.toggle('open',open)}
+const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',sub:'الاشتراك',fix:'حل المشاكل'};
+function side(open){
+  const drawer=$('side');
+  drawer.classList.toggle('open',open);$('scrim').classList.toggle('open',open);
+  $('menu').setAttribute('aria-expanded',String(open));
+  if(open){drawer.scrollTop=0;$('nav').scrollTop=0;}
+}
 $('menu').onclick=()=>side(true);$('sclose').onclick=()=>side(false);$('scrim').onclick=()=>side(false);
 $('logout2').onclick=()=>{side(false);logout()};
-document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{side(false);$('ptitle').textContent=TITLES[a.dataset.t]||''}));
+document.querySelectorAll('#nav a').forEach(a=>{
+  a.setAttribute('role','button');a.setAttribute('tabindex','0');
+  a.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();a.click()}});
+  a.addEventListener('click',()=>{side(false);$('ptitle').textContent=TITLES[a.dataset.t]||''});
+});
 let tx0=null;$('side').addEventListener('touchstart',e=>tx0=e.touches[0].clientX,{passive:true});
 $('side').addEventListener('touchend',e=>{if(tx0!=null&&e.changedTouches[0].clientX-tx0>70)side(false);tx0=null},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')side(false)});
@@ -2337,10 +2359,11 @@ function sideBadges(o){
   const on=o.nas.reduce((a,n)=>a+n.online,0),bad=o.nas.reduce((a,n)=>a+n.bad_today,0),st=o.nas.reduce((a,n)=>a+n.stale,0);
   nb('nb-nets',o.nas.length,o.nas.length);nb('nb-ses',on,on);nb('nb-log',bad,bad);nb('nb-fix',st,st);
   nb('nb-cards',o.cards.total>999?(o.cards.total/1000).toFixed(1)+'k':o.cards.total,o.cards.total);nb('nb-plans',o.plans,o.plans);
-  const sv=o.server,inf=sv?.info||{},alive=sv&&sv.age<180,hs=inf.wg_handshake_age;
-  const rOk=alive&&inf.radius=='active',wOk=alive&&hs!=null&&hs<180;
+  const sv=o.server,inf=sv?.info||{},alive=sv&&sv.age<180,tunnel=tunnelStatus(sv);
+  const rOk=alive&&inf.radius=='active';
   $('pd-rad').className='pd '+(!sv?'':rOk?'ok':'bad');$('st-rad').textContent=!sv?'—':!alive?'لا يرسل':rOk?'يعمل':'متوقف';
-  $('pd-wg').className='pd '+(!alive?'':wOk?'ok':'bad');$('st-wg').textContent=!alive?'—':wOk?'متصل':'منقطع';
+  $('pd-wg').className='pd '+tunnel.state;$('st-wg').textContent=tunnel.label;$('st-wg').title=tunnel.detail;
+  $('st-wg').closest('.r').title=tunnel.detail;
   $('role').textContent='مدير الشبكة';
 }
 // ── تطبيق ويب (تثبيت على الجوال والكمبيوتر)
@@ -3578,5 +3601,58 @@ window.exportBatch = async function (batch) {
   draw();
 };
 </script>
+
+<style id="ms-responsive-repair-v4">
+@media screen {
+html body #side{height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior-y:contain!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;padding-bottom:env(safe-area-inset-bottom)!important;scrollbar-width:thin!important}
+html body #side>.sb-top,html body #side>.sb-user,html body #side>.sb-st,html body #side>.sb-inst,html body #side>.sb-out{flex:0 0 auto!important;position:relative!important;visibility:visible!important;opacity:1!important}
+html body #side #nav{flex:0 0 auto!important;min-height:min-content!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;margin:0!important;position:relative!important;display:flex!important;flex-direction:column!important;visibility:visible!important;opacity:1!important}
+html body #side #nav a{flex:0 0 auto!important;min-height:46px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.5!important;visibility:visible!important;opacity:1!important}
+html body #side #nav .nb:not(.on){display:none!important}
+html body #side .sb-top>div:nth-child(2) b{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.35}
+html body #side .sb-top .sb-x{flex:none}
+html body #side .sb-st .r{min-width:0;flex-wrap:wrap;gap:6px}
+html body #side .sb-st .r b{max-width:100%;overflow-wrap:anywhere}
+html body #side .sb-inst,html body #side .sb-out{min-height:46px;white-space:normal;text-align:center}
+html body #side .hide{display:none!important}
+#side a:focus-visible,.btn:focus-visible,button:focus-visible{outline:2px solid #3c9bff;outline-offset:2px}
+html body #app{min-width:0;max-width:100%}
+html body #app main{min-width:0;box-sizing:border-box;overflow-wrap:anywhere;padding-bottom:calc(36px + env(safe-area-inset-bottom))!important}
+main section,main .card,main .bar,main .row,main .grid,main .kpis,main .charts,main .sgrid,main .minis{min-width:0!important;max-width:100%!important;box-sizing:border-box}
+main .grid>*,main .kpis>*,main .charts>*,main .sgrid>*,main .minis>*{min-width:0}
+main .bar,main .row,#mbox .row{flex-wrap:wrap;gap:8px;min-width:0}
+main .btn,#mbox .btn{min-height:42px;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.5;text-align:center;justify-content:center;align-items:center}
+main .btn svg,#mbox .btn svg{flex:none}
+main input:not([type=checkbox]):not([type=radio]),main select,main textarea,#mbox input:not([type=checkbox]):not([type=radio]),#mbox select,#mbox textarea{min-width:0;max-width:100%;min-height:42px;box-sizing:border-box}
+main .bar>input,main .bar>select{min-width:0!important}
+main .tw,#mbox .tw{min-width:0;max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+main td,#mbox td{overflow-wrap:anywhere;word-break:normal}
+main .sec{flex-wrap:wrap;gap:8px;line-height:1.6}
+#mbox{max-width:100%;max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere}
+#sys .tunnel-detail{display:block;font-size:11px;line-height:1.55;color:inherit;opacity:.87;margin-top:4px;overflow-wrap:anywhere}
+html[data-theme] #sys .card:has(.dot.warn) b{color:#F2C14E!important}
+html[data-theme] #sys .card:has(.dot.bad) b{color:#FF8293!important}
+html[data-theme] #sys .card:has(.dot.off) b{color:#A7B8CA!important}
+#pd-wg.off{background:#7C8FA0}
+}
+@media screen and (max-width:999px){
+html body #side{width:min(330px,89vw)!important;top:0!important;bottom:auto!important;border-radius:0 0 0 18px!important}
+html body #side:not(.open){visibility:hidden;pointer-events:none}
+html body #side.open{visibility:visible;pointer-events:auto;transform:translateX(0)!important}
+html body #app main{width:100%!important;max-width:100%!important;margin-inline:0!important;padding-inline:12px!important}
+main .bar>.btn,main .row>.btn,#mbox .row>.btn{flex:1 1 125px;min-height:44px}
+main .bar>input:not([type=checkbox]):not([type=radio]),main .bar>select{flex:1 1 145px;min-width:0!important}
+main .charts,main .grid,main .sgrid{grid-template-columns:minmax(0,1fr)}
+#mbox{max-height:calc(100dvh - 20px)!important}
+}
+@media screen and (max-width:380px){
+html body #app main{padding-inline:8px!important}
+main .bar>.btn,main .row>.btn,#mbox .row>.btn{flex-basis:100%}
+}
+@media screen and (min-width:1000px){
+html body #side{visibility:visible!important;pointer-events:auto!important}
+html body #app main{width:auto!important;max-width:calc(100% - 286px)!important}
+}
+</style>
 </body>
 </html>
