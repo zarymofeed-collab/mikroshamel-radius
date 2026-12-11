@@ -54,15 +54,18 @@ function cloudCardDetails(){
   const t=tunnelStatus(),r=cloudReading;
   const fresh=r&&Number.isFinite(Date.parse(r.checked_at))&&Date.now()-Date.parse(r.checked_at)<=150000&&Date.now()-Date.parse(r.checked_at)>=-30000;
   const own=fresh&&Number.isInteger(r.registered)&&Number.isInteger(r.online)?'الأنفاق: '+r.online+' من '+r.registered:'';
-  const ms=fresh&&r.state==='reachable'?latencyValue(r.request_ms):null;
-  return {title:t.detail,own,ms};
+  // Only display an actual, fresh ICMP measurement for the current CHR.
+  // The existing status endpoint does not supply one; never substitute API duration.
+  const pingAge=r?.ping_checked_at?Date.now()-Date.parse(r.ping_checked_at):Infinity;
+  const ms=fresh&&r.ping_method==='icmp'&&Number.isFinite(pingAge)&&pingAge>=-30000&&pingAge<=150000?latencyValue(r.ping_ms):null;
+  return {title:t.detail+' • '+(ms===null?'قياس Ping غير متاح':'قياس ICMP من مصدر المراقبة'),own,ms};
 }
 function paintCloudStatus(){
   const t=tunnelStatus(),pd=$('pd-wg'),st=$('st-wg');
   if(pd)pd.className='pd '+t.state;
   if(st){st.textContent=t.label;st.title=t.detail;st.closest('.r').title=t.detail;}
   const card=document.querySelector('#sys [data-cloud-status]');
-  if(card){const d=cloudCardDetails();card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.title=d.title;card.querySelector('.tunnel-detail').textContent=d.own;card.querySelector('.service-latency-value').textContent=latencyText(d.ms);}
+  if(card){const d=cloudCardDetails();card.querySelector('.dot').className='dot '+t.state;card.querySelector('b').textContent=t.label;card.title=d.title;card.querySelector('.tunnel-detail').textContent=d.own;card.querySelector('.service-latency-value').textContent=d.ms===null?'غير متاح':latencyText(d.ms);}
 }
 function fetchCloudStatus(force=false){
   if(!S||cloudPending)return cloudPending;
@@ -73,11 +76,10 @@ function fetchCloudStatus(force=false){
   cloudPending=(async()=>{
     try{
       const jwt=await token();
-      const started=performance.now();
       const response=await fetch(SB+'/functions/v1/radius-cloud-status',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+jwt,'Content-Type':'application/json'},body:'{}',cache:'no-store',signal:controller.signal});
       const data=await response.json();
       if(!response.ok||!['reachable','partial','unreachable','not_configured'].includes(data.state)||!Number.isFinite(Date.parse(data.checked_at)))throw new Error('status unavailable');
-      if(generation===cloudGeneration&&S)cloudReading={...data,request_ms:performance.now()-started};
+      if(generation===cloudGeneration&&S)cloudReading=data;
     }catch(e){if(generation===cloudGeneration&&S)cloudReading={state:'unavailable',checked_at:new Date().toISOString()};}
     finally{clearTimeout(timer);if(generation===cloudGeneration){cloudPending=null;paintCloudStatus();}}
   })();
@@ -97,7 +99,7 @@ function radiusReadings(o){
   return {main:radiusServiceReading(o?.radius_servers?.main??o?.server),backup:radiusServiceReading(o?.radius_servers?.backup)};
 }
 function serviceStatusCard(title,state,value,label,ms,hint,cloud=false,detail='',id=''){
-  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
+  return `<div class="card service-status-card" data-service="${esc(id)}"${cloud?' data-cloud-status':''} title="${esc(hint)}"><span class="dot ${state}"></span><div><span>${esc(title)}</span><b>${esc(value)}</b>${label?`<div class="service-latency"><small>${esc(label)}</small><strong class="service-latency-value" dir="ltr">${cloud&&ms===null?'غير متاح':latencyText(ms)}</strong></div>`:''}${cloud?`<small class="tunnel-detail">${esc(detail)}</small>`:''}</div></div>`;
 }
 function renderServiceCards(o){
   const {main,backup}=radiusReadings(o);
@@ -107,7 +109,7 @@ function renderServiceCards(o){
     serviceStatusCard('الراديوس الرئيسي',main.state,main.label,'زمن الاستجابة إلى قاعدة البيانات',main.ms,hint,false,'','main'),
     serviceStatusCard('الراديوس الاحتياطي',backup.state,backup.label,'زمن الاستجابة إلى قاعدة البيانات',backup.ms,hint,false,'','backup'),
     serviceStatusCard('قاعدة الكروت','ok','تعمل','',null,'نجح استعلام لوحة الإدارة من قاعدة البيانات',false,'','db'),
-    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن فحص API',d.ms,d.title,true,d.own,'cloud')
+    serviceStatusCard('سيرفر السحابة',cloud.state,cloud.label,'زمن الوصول (Ping)',d.ms,d.title,true,d.own,'cloud')
   ].join('');
 }
 function renderOV(){
