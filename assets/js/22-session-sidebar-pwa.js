@@ -3,7 +3,7 @@ $('lf').onsubmit=async e=>{e.preventDefault();try{localStorage.setItem(REM_KEY,$
   try{S=await auth('token?grant_type=password',{email:$('le').value.trim(),password:$('lp').value});store.set('rad_s',S);start()}
   catch(er){$('lerr').textContent=/invalid/i.test(er.message)?'البريد أو كلمة المرور غير صحيحة':er.message}
   $('lb').disabled=false};
-function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();
+function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);if(window.resetRadiusActivation)window.resetRadiusActivation();resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();
   $('app').classList.add('hide');$('login').classList.remove('hide')}
 $('logout').onclick=logout;
 function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
@@ -15,6 +15,7 @@ async function refreshVisible(){
     fetchCloudStatus();
     if(tab==='ses')await loadSes(true);
     else if(tab==='cards')await loadUsers(true);
+    else if(tab==='activate'&&window.refreshRadiusActivationIfPending)await window.refreshRadiusActivationIfPending();
     else if(['home','nets'].includes(tab))await load(tab);
   })();
   refreshPending=task;
@@ -25,7 +26,7 @@ let auto=setInterval(refreshVisible,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshVisible()});
 window.addEventListener('online',refreshVisible);
 // ── القائمة الجانبية
-const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',sub:'الاشتراك',fix:'حل المشاكل'};
+const TITLES={home:'لوحة مدير الشبكة',nets:'الشبكات',activate:'تفعيل الراديوس',ses:'المتصلون الآن',log:'سجل الدخول',cards:'المستخدمون',plans:'الباقات',print:'طباعة كروت',single:'بطاقة واحدة',sales:'المبيعات',sub:'الاشتراك',fix:'حل المشاكل'};
 function side(open){
   const drawer=$('side');
   drawer.classList.toggle('open',open);$('scrim').classList.toggle('open',open);

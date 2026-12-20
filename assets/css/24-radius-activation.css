@@ -1,0 +1,20 @@
+#t-activate #activationView{display:grid;gap:12px;min-width:0}
+#t-activate .ra-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#t-activate .ra-summary .card{min-width:0;display:flex;flex-direction:column;gap:8px}
+#t-activate .ra-summary b{overflow-wrap:anywhere;font-size:18px}
+#t-activate .ra-main{display:grid;gap:12px;min-width:0}
+#t-activate .ra-main h3{font-size:17px;margin:0}
+#t-activate .ra-form{display:grid;gap:10px;margin-top:10px}
+#t-activate .ra-form label{display:grid;gap:5px;color:var(--text)}
+#t-activate .ra-form .btn{justify-self:start}
+#t-activate .ra-steps{padding-inline-start:22px;line-height:1.85;color:var(--dim);margin:0}
+#t-activate .ra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#t-activate .ra-error{color:var(--red);overflow-wrap:anywhere;line-height:1.6}
+#t-activate .ra-net{display:flex;flex-direction:column;gap:10px;min-width:0}
+#t-activate .ra-net-row{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
+#t-activate .ra-net-row b{overflow-wrap:anywhere;min-width:0}
+#t-activate button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){
+ #t-activate .ra-summary,#t-activate .ra-grid{grid-template-columns:minmax(0,1fr)}
+ #t-activate .ra-form .btn,#t-activate .ra-net .btn{width:100%}
+}

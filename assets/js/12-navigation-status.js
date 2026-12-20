@@ -12,6 +12,7 @@ function readingClock(value){const d=new Date(value);return value&&Number.isFini
 async function load(t){
   const generation=cloudGeneration;
   try{
+    if(t==='activate'){await window.loadRadiusActivation();return;}
     if(t=='home'||t=='nets'||t=='fix'||!OV){
       if(!overviewPending||overviewPending.generation!==generation){
         const entry={generation,promise:rpc('radius_admin_overview')};
