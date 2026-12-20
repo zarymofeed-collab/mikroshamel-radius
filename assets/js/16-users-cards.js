@@ -15,43 +15,96 @@ const bonusOf=c=>(U.bonus||{})[c.username];
 const bonusTxt=b=>!b?'':[+b.add_mb?(b.add_mb>=1024?(+(b.add_mb/1024).toFixed(1))+' جيجا':b.add_mb+' ميجا'):'',+b.add_minutes?(b.add_minutes>=60?(+(b.add_minutes/60).toFixed(1))+' ساعة':b.add_minutes+' دقيقة'):'',+b.add_days?b.add_days+' يوم':''].filter(Boolean).join(' • ');
 function cardState(c,p,use,now=Date.now()){
   p=withBonus(p,bonusOf(c));
-  const first=c.first_login?new Date(c.first_login).getTime():null;
-  const ub=+(use&&use.bytes)||0,us=+(use&&use.seconds)||0,started=first!=null||!!use;
-  if(c.status=='disabled')return {st:'disabled',left:'معطّل',near:false,ub,us,dataLeft:p&&p.data_mb?Math.max(0,p.data_mb*1048576-ub):null};
-  const validLeft=p&&p.validity_days&&first?first+p.validity_days*864e5-now:null;
-  const timeLeft=p&&p.uptime_minutes?p.uptime_minutes*60-us:null;
-  const dataLeft=p&&p.data_mb?p.data_mb*1048576-ub:null;
-  if(c.status=='expired'||(validLeft!=null&&validLeft<=0)||(timeLeft!=null&&timeLeft<=0)||(dataLeft!=null&&dataLeft<=0))return {st:'expired',left:'منتهي',near:false,ub,dataLeft:0};
-  const eff=[validLeft!=null?validLeft/1000:null,started?timeLeft:null].filter(v=>v!=null);const e=eff.length?Math.min(...eff):null;
-  const st=(started||c.status=='used')?'used':'new';
-  const left=e!=null?'باقي '+span(e):dataLeft!=null&&started?'باقي '+fmtB(dataLeft):!started&&p&&p.validity_days?'صلاحية '+p.validity_days+' يوم':!started&&p&&p.uptime_minutes?'وقت '+span(p.uptime_minutes*60):'مفتوح';
-  return {st,left,near:st=='used'&&e!=null&&e<86400,ub,us,dataLeft,eff:e};
+  const parsedFirst=c.first_login?Date.parse(c.first_login):NaN;
+  const first=Number.isFinite(parsedFirst)?parsedFirst:null;
+  const started=first!==null||use?.has_usage===true||c.status==='used';
+  const ub=use?Number(use.bytes):null,us=use?Number(use.seconds):null;
+  const validLeft=p?.validity_days&&first!==null?(first+p.validity_days*864e5-now)/1000:null;
+  const timeLeft=p?.uptime_minutes&&us!==null?p.uptime_minutes*60-us:null;
+  const dataLeft=p?.data_mb&&ub!==null?Math.max(0,p.data_mb*1048576-ub):null;
+  const timeKnown=!!p&&(!p.uptime_minutes||us!==null)&&(!p.validity_days||first!==null||!started);
+  const dataKnown=!!p&&(!p.data_mb||ub!==null);
+  const times=[validLeft,started?timeLeft:null].filter(v=>v!==null);
+  const eff=timeKnown&&times.length?Math.max(0,Math.min(...times)):null;
+  const facts={ub,us,dataLeft,eff,timeKnown,dataKnown};
+  if(c.status==='disabled')return {...facts,st:'disabled',left:'معطّل',near:false};
+  if(c.status==='expired'||[validLeft,timeLeft,dataLeft].some(v=>v!==null&&v<=0)){
+    return {...facts,st:'expired',left:'منتهي',near:false};
+  }
+  const st=started?'used':'new';
+  let left='غير متاح';
+  if(started){
+    if(eff!==null)left='باقي '+span(eff);
+    else if(dataLeft!==null)left='باقي '+fmtB(dataLeft);
+    else if(timeKnown&&dataKnown)left='مفتوح';
+  }else if(p?.validity_days)left='صلاحية '+p.validity_days+' يوم';
+  else if(p?.uptime_minutes)left='وقت '+span(p.uptime_minutes*60);
+  else if(dataLeft!==null)left='رصيد '+fmtB(dataLeft);
+  else if(timeKnown&&dataKnown)left='مفتوح';
+  return {...facts,st,left,near:st==='used'&&eff!==null&&eff<86400};
 }
-
-async function fetchAllCards(){
-  let out=[],off=0;
-  for(;;){const r=await api('GET',`radius_cards?select=id,username,password,plan_id,batch,pos,price,status,first_login,created_at,note,bind,bind_mac&order=id.desc&limit=1000&offset=${off}`);
-    out=out.concat(r);if(r.length<1000)break;off+=1000}
-  return out;
+async function fetchAllCards(epoch){
+  const rows=[];
+  let before=null;
+  for(;;){
+    const cursor=before===null?'':'&id=lt.'+before;
+    const page=await api('GET','radius_cards?select=id,username,password,plan_id,batch,pos,price,status,first_login,created_at,note,bind,bind_mac&order=id.desc&limit=1000'+cursor,undefined,undefined,true,epoch);
+    if(!Array.isArray(page))throw new Error('استجابة الكروت غير صالحة');
+    for(const card of page){
+      before=nextCardCursor(card,before);
+      rows.push(card);
+    }
+    if(page.length<1000)return rows;
+  }
 }
-/** يجلب الكروت والاستهلاك والإضافات بصمت (يُستخدم في المستخدمين والمتصلين). */
-async function fetchUsageRows(name){
+function nextCardCursor(row,before){
+  const id=Number(row?.id);
+  if(!Number.isSafeInteger(id)||id<=0||(before!==null&&id>=before)||typeof row.username!=='string'||!row.username.trim()){
+    throw new Error('ترتيب صفحات الكروت غير صالح');
+  }
+  return id;
+}
+async function fetchAccounting(epoch){
+  const rows=new Map();
+  let before=null;
+  for(;;){
+    const page=await api('POST','rpc/radius_card_usage_page_v314',{p_before_id:before,p_limit:1000},undefined,true,epoch);
+    if(!Array.isArray(page))throw new Error('استجابة المحاسبة غير صالحة');
+    for(const row of page){
+      before=nextCardCursor(row,before);
+      if(typeof row.has_usage!=='boolean'||typeof row.online!=='boolean'||
+         ![row.bytes,row.seconds].every(v=>v!=null&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0)){
+        throw new Error('عدادات المحاسبة غير صالحة');
+      }
+      rows.set(before,row);
+    }
+    if(page.length<1000)return rows;
+  }
+}
+async function fetchBonusRows(epoch){
   const rows=[];
   for(let offset=0;;offset+=1000){
-    const part=await api('POST','rpc/'+name+'?order=username.asc&limit=1000&offset='+offset,{});
-    if(!Array.isArray(part))throw new Error('استجابة الاستهلاك غير صالحة');
-    rows.push(...part);if(part.length<1000)return rows;
+    const part=await api('POST','rpc/radius_card_bonus?order=username.asc&limit=1000&offset='+offset,{},undefined,true,epoch);
+    if(!Array.isArray(part))throw new Error('استجابة الإضافات غير صالحة');
+    rows.push(...part);
+    if(part.length<1000)return rows;
   }
+}
+function accountingByCard(cards,accounting){
+  return Object.assign(Object.create(null),Object.fromEntries(cards.flatMap(card=>{
+    const row=accounting.get(Number(card.id));
+    return row?.username===card.username?[[card.username,row]]:[];
+  })));
 }
 async function syncCards(force){
   if(!(force||!U.cards||Date.now()-U.at>15000))return;
   if(U._sync)return U._sync;
   const epoch=sessionEpoch;
   const work=(async()=>{
-    const [c,u,bn,pl]=await Promise.all([fetchAllCards(),fetchUsageRows('radius_card_usage'),fetchUsageRows('radius_card_bonus'),api('GET','radius_plans?select=*&order=created_at.asc')]);
+    const [c,u,bn,pl]=await Promise.all([fetchAllCards(epoch),fetchAccounting(epoch),fetchBonusRows(epoch),api('GET','radius_plans?select=*&order=created_at.asc',undefined,undefined,true,epoch)]);
     if(epoch!==sessionEpoch||!S)return;
-    if(![c,u,bn,pl].every(Array.isArray))throw new Error('تعذر التحقق من بيانات الكروت والاستهلاك');
-    PLANS=pl;U.cards=c;U.usage=Object.fromEntries(u.map(x=>[x.username,x]));U.bonus=Object.fromEntries(bn.map(x=>[x.username,x]));U.at=Date.now();
+    if(![c,bn,pl].every(Array.isArray))throw new Error('تعذر التحقق من بيانات الكروت والاستهلاك');
+    PLANS=pl;U.cards=c;U.usage=accountingByCard(c,u);U.bonus=Object.assign(Object.create(null),Object.fromEntries(bn.map(x=>[x.username,x])));U.at=Date.now();
     const ids=new Set(c.map(x=>x.id));U.sel.forEach(i=>{if(!ids.has(i))U.sel.delete(i)});
   })();
   U._sync=work;try{await work;}finally{if(U._sync===work)U._sync=null;}
