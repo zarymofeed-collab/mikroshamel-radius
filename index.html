@@ -65,6 +65,7 @@
 <link rel="stylesheet" href="assets/css/21-responsive-layout.css?v=labels16" id="ms-responsive-layout-v6">
 <link rel="stylesheet" href="assets/css/22-dashboard-stability.css?v=labels16">
 <link rel="stylesheet" href="assets/css/23-theme-reset.css?v=labels16">
+<link rel="stylesheet" href="assets/css/24-radius-activation.css?v=activation1">
 </head>
 <body>
 
@@ -120,6 +121,7 @@
     <div class="sb-g">المراقبة</div>
     <a data-t="home" class="on"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg></span>لوحة الحالة</a>
     <a data-t="nets"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20.2 5.9l.8-.8C19.6 3.7 17.8 3 16 3s-3.6.7-5 2.1l.8.8C13 4.8 14.5 4.2 16 4.2s3 .6 4.2 1.7zm-.9.8c-.9-.9-2.1-1.4-3.3-1.4s-2.4.5-3.3 1.4l.8.8c.7-.7 1.6-1 2.5-1 .9 0 1.8.3 2.5 1l.8-.8zM19 13h-2V9h-2v4H5c-1.1 0-2 .9-2 2v4c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-4c0-1.1-.9-2-2-2zM8 18H6v-2h2v2zm3.5 0h-2v-2h2v2zm3.5 0h-2v-2h2v2z"/></svg></span>الشبكات<span class="nb" id="nb-nets"></span></a>
+    <a data-t="activate"><span class="ic" aria-hidden="true">＋</span>تفعيل الراديوس</a>
     <a data-t="ses"><span class="ic"><svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3c-1.65-1.66-4.34-1.66-6 0zm-4-4l2 2c2.76-2.76 7.24-2.76 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg></span>المتصلون الآن<span class="nb g" id="nb-ses"></span></a>
     <a data-t="log"><span class="ic"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></span>سجل الدخول<span class="nb r" id="nb-log"></span></a>
     <div class="sb-g">الإدارة</div>
@@ -168,6 +170,12 @@
   <div class="sec"><span class="sp">الشبكات المربوطة بالراديوس</span></div>
   <div class="help" style="margin-bottom:10px">«إيقاف مؤقت» يجعل السيرفر لا يرد على كروت هذه الشبكة، فيتحول الراوتر تلقائياً إلى يوزر منجر. استعمله عند حدوث مشكلة في الراديوس على شبكة معيّنة.</div>
   <div class="grid g2" id="netlist"></div>
+</section>
+
+<!-- تفعيل الراديوس -->
+<section id="t-activate" class="hide">
+  <div class="sec"><span class="sp">تفعيل الراديوس</span><button type="button" class="btn bg" id="activationRefresh">تحديث الحالة</button></div>
+  <div id="activationView" aria-live="polite"><div class="card help">جارٍ تحميل حالة التفعيل…</div></div>
 </section>
 
 <!-- المتصلون -->
@@ -349,7 +357,7 @@
 <script src="assets/js/02-super-route.js?v=labels16"></script>
 <script src="assets/js/10-core-auth-format.js?v=labels16"></script>
 <script src="assets/js/11-subscription.js?v=labels16"></script>
-<script src="assets/js/12-navigation-status.js?v=labels16"></script>
+<script src="assets/js/12-navigation-status.js?v=activation1"></script>
 <script src="assets/js/13-dashboard.js?v=labels16"></script>
 <script src="assets/js/14-sessions.js?v=labels16"></script>
 <script src="assets/js/15-login-log-templates.js?v=labels16"></script>
@@ -359,7 +367,8 @@
 <script src="assets/js/19-print-editor.js?v=labels16"></script>
 <script src="assets/js/20-sales.js?v=labels16"></script>
 <script src="assets/js/21-troubleshooting.js?v=labels16"></script>
-<script src="assets/js/22-session-sidebar-pwa.js?v=labels16"></script>
+<script src="assets/js/23-radius-activation.js?v=activation1"></script>
+<script src="assets/js/22-session-sidebar-pwa.js?v=activation1"></script>
 <script src="assets/js/90-super-page.js?v=labels16"></script>
 
 
