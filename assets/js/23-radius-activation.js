@@ -49,8 +49,8 @@
         <div><button type="button" class="btn bg" id="activationSubscription">عرض الاشتراك والباقات</button></div>
       </div>
       <div class="card ra-main"><h3>ربط راوتر جديد بعد الموافقة</h3>
-        <ol class="ra-steps"><li>اربط الراوتر بتطبيق ميكروتك الشامل وفعّل الوصول من خارج الشبكة.</li><li>افتح «الراديوس ← السيرفرات» في التطبيق وأكمل إعداد الراوتر.</li><li>عُد إلى هذه الصفحة واضغط تحديث الحالة للتحقق من ظهور الراوتر في القائمة.</li></ol>
-        <div class="help">الموافقة على الطلب لا تغيّر إعدادات MikroTik تلقائياً.</div>
+        <ol class="ra-steps"><li>اربط الراوتر بتطبيق ميكروتك الشامل وافتح «الراديوس ← السيرفرات».</li><li>إذا لم يكن للراوتر عنوان مسجّل للراديوس أو عنوان نفق مخصّص، سيطلب التطبيق تفعيل خيار «الوصول من خارج الشبكة» مرة واحدة لتخصيص العنوان. أكمل الإعداد من التطبيق.</li><li>عُد إلى هذه الصفحة واضغط تحديث الحالة للتحقق من ظهور الراوتر في القائمة.</li></ol>
+        <div class="help">يمكن إرسال الطلب دون ربط الراوتر. بعد الموافقة، يعتمد اتصال الراديوس على مسار الاتصال الذي أعدّه التطبيق.</div>
       </div>
       <div class="sec"><span class="sp">الراوترات المرتبطة</span><button type="button" id="activationNetworks" class="btn bg">إدارة الشبكات</button></div>
       <div class="ra-grid">${routers===null?'<div class="card ra-error">تعذر تحميل الراوترات.</div>':routers.length?routers.map((router,i)=>`<div class="card ra-net"><div class="ra-net-row"><b>${esc(router.name||'راوتر')}</b><span class="pill ${router.paused===true?'p-warn':router.paused===false?'p-ok':'p-off'}">${router.paused===true?'موقوف مؤقتاً':router.paused===false?'مفعّل إدارياً':'غير معروف'}</span></div><div class="help" dir="ltr">${esc(router.ip||'—')}</div><div class="help">آخر طلب مصادقة: ${esc(router.last_auth?fmtT(router.last_auth):'غير متاح')}</div>${canResume(access,router)?`<button type="button" class="btn bt" data-activation-resume="${i}">استئناف الراديوس</button>`:''}</div>`).join(''):'<div class="card help">لا توجد راوترات مسجلة لهذا الحساب بعد.</div>'}</div>`;
