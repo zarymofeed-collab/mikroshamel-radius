@@ -35,21 +35,32 @@ async function fetchAllCards(){
   return out;
 }
 /** يجلب الكروت والاستهلاك والإضافات بصمت (يُستخدم في المستخدمين والمتصلين). */
+async function fetchUsageRows(name){
+  const rows=[];
+  for(let offset=0;;offset+=1000){
+    const part=await api('POST','rpc/'+name+'?order=username.asc&limit=1000&offset='+offset,{});
+    if(!Array.isArray(part))throw new Error('استجابة الاستهلاك غير صالحة');
+    rows.push(...part);if(part.length<1000)return rows;
+  }
+}
 async function syncCards(force){
   if(!(force||!U.cards||Date.now()-U.at>15000))return;
   if(U._sync)return U._sync;
-  U._sync=(async()=>{try{PLANS=[];const [c,u,bn]=await Promise.all([fetchAllCards(),rpc('radius_card_usage').catch(()=>[]),rpc('radius_card_bonus').catch(()=>[]),plans()]);
-    U.cards=c;U.usage=Object.fromEntries((u||[]).map(x=>[x.username,x]));U.bonus=Object.fromEntries((Array.isArray(bn)?bn:[]).map(x=>[x.username,x]));U.at=Date.now()}finally{U._sync=null}})();
-  return U._sync;
+  const epoch=sessionEpoch;
+  const work=(async()=>{
+    const [c,u,bn,pl]=await Promise.all([fetchAllCards(),fetchUsageRows('radius_card_usage'),fetchUsageRows('radius_card_bonus'),api('GET','radius_plans?select=*&order=created_at.asc')]);
+    if(epoch!==sessionEpoch||!S)return;
+    if(![c,u,bn,pl].every(Array.isArray))throw new Error('تعذر التحقق من بيانات الكروت والاستهلاك');
+    PLANS=pl;U.cards=c;U.usage=Object.fromEntries(u.map(x=>[x.username,x]));U.bonus=Object.fromEntries(bn.map(x=>[x.username,x]));U.at=Date.now();
+    const ids=new Set(c.map(x=>x.id));U.sel.forEach(i=>{if(!ids.has(i))U.sel.delete(i)});
+  })();
+  U._sync=work;try{await work;}finally{if(U._sync===work)U._sync=null;}
 }
 async function loadUsers(force){
-  if(force||!U.cards||Date.now()-U.at>15000){
-    if(!U.cards)$('ulist').innerHTML='<div class="empty"><span class="spin"></span></div>';
-    try{PLANS=[];const [c,u,bn]=await Promise.all([fetchAllCards(),rpc('radius_card_usage').catch(()=>[]),rpc('radius_card_bonus').catch(()=>[]),plans()]);
-      U.cards=c;U.usage=Object.fromEntries((u||[]).map(x=>[x.username,x]));U.bonus=Object.fromEntries((Array.isArray(bn)?bn:[]).map(x=>[x.username,x]));U.at=Date.now();
-      const ids=new Set(c.map(x=>x.id));U.sel.forEach(i=>{if(!ids.has(i))U.sel.delete(i)})}
-    catch(e){$('ulist').innerHTML=`<div class="empty">${esc(e.message)}</div>`;return}
-  }
+  const epoch=sessionEpoch;
+  if(!U.cards)$('ulist').innerHTML='<div class="empty"><span class="spin"></span></div>';
+  try{await syncCards(force);}catch(e){if(epoch===sessionEpoch&&S){$('ulist').innerHTML=`<div class="empty">${esc(e.message)}</div>`;}return;}
+  if(epoch!==sessionEpoch||!S||!U.cards)return;
   const pv=$('uplan').value,bv=$('ubatch').value;
   $('uplan').innerHTML='<option value="">كل الباقات</option>'+PLANS.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');$('uplan').value=pv;
   const bs=[...new Set(U.cards.map(c=>c.batch).filter(Boolean))].sort();

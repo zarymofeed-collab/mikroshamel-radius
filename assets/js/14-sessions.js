@@ -1,28 +1,32 @@
 // ── المتصلون
-$('sgo').onclick=()=>loadSes();$('sq').onkeydown=e=>{if(e.key=='Enter')loadSes()};$('sstale').onchange=()=>loadSes();$('snet').onchange=()=>loadSes();
+$('sgo').onclick=()=>load('ses');$('sq').onkeydown=e=>{if(e.key=='Enter')load('ses')};$('sstale').onchange=()=>load('ses');$('snet').onchange=()=>load('ses');
 const SES={prev:{},open:new Set(),list:[]};
+let sesRequest=0;
 async function loadSes(silent){
+  const epoch=sessionEpoch,my=++sesRequest;const current=()=>epoch===sessionEpoch&&S&&my===sesRequest;
   if(!silent||!SES.list.length)$('sgrid').innerHTML='<div class="empty"><span class="spin"></span></div>';
   try{
-    let [r]=await Promise.all([rpc('radius_admin_sessions',{p_q:$('sq').value.trim()||null,p_stale:$('sstale').value=='1'}),syncCards(true).catch(()=>{})]);
+    let r=await rpc('radius_admin_sessions',{p_q:$('sq').value.trim()||null,p_stale:$('sstale').value=='1'});
+    if(!current())return;if(!Array.isArray(r))throw new Error('بيانات الجلسات غير صالحة');SES.capped=r.length>=500;
     const ip=$('snet').value;if(ip)r=r.filter(x=>x.nas_ip==ip);
     // السرعة = فرق البايتات بين تحديثين من الراوتر (يحدّث الراديوس كل دقيقتين)
     const now={};r.forEach(x=>{const b=(+x.bytes_in||0)+(+x.bytes_out||0),u=new Date(x.updated).getTime(),pv=SES.prev[x.id];
       let bps=pv&&pv.bps||0;if(pv&&u>pv.u&&b>=pv.b)bps=(b-pv.b)*8/((u-pv.u)/1000);now[x.id]={b,u,bps};x.bps=bps});
     SES.prev=now;SES.list=r;renderSes();{const d=new Date();$('slive').innerHTML=`<span class="live"></span>تحديث تلقائي كل 20 ثانية • ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
-  }catch(e){$('sgrid').innerHTML=`<div class="empty">${esc(e.message)}</div>`}
+    syncCards(false).then(()=>{if(current())renderSes()}).catch(()=>{if(current())$('slive').textContent+=' • تعذر تحديث تفاصيل الكروت';});
+  }catch(e){if(current())$('sgrid').innerHTML=`<div class="empty">${esc(e.message)}</div>`;}
 }
 const fmtBps=v=>{v=+v||0;if(!v)return '—';const u=['bps','Kbps','Mbps','Gbps'];let i=0;while(v>=1000&&i<3){v/=1000;i++}return (i?v.toFixed(v<10?1:0):Math.round(v))+' '+u[i]};
 const rateTxt=r=>{if(!r)return 'مفتوح';const [up,dn]=String(r).split('/');return `${dn||'0'}/${up||'0'}`};
 function renderSes(){
   const r=SES.list,pm=Object.fromEntries((PLANS||[]).map(p=>[p.id,p])),cm=Object.fromEntries((U.cards||[]).map(c=>[c.username,c]));
   let tot=0,down=0,up=0;r.forEach(x=>{down+=+x.bytes_out||0;up+=+x.bytes_in||0;tot+=x.bps||0});
-  $('sescount').textContent=r.length+' متصل';
+  $('sescount').textContent=r.length+' متصل'+(SES.capped?' (حد نتائج الخادم 500)':'');
   $('ssum').innerHTML=r.length?`<div class="sk"><b>${r.length}</b><span>متصل</span></div><div class="sk t"><b class="ltr">${fmtB(down)}</b><span>تنزيل الجلسات</span></div><div class="sk b"><b class="ltr">${fmtB(up)}</b><span>رفع الجلسات</span></div><div class="sk g"><b class="ltr">${fmtBps(tot)}</b><span>السرعة الحالية</span></div>`:'';
   $('sgrid').innerHTML=r.map((x,i)=>{
     const c=cm[x.username],p=c?pm[c.plan_id]:null,st=c?cardState(c,p,U.usage[x.username]):null,ep=c?withBonus(p,bonusOf(c)):p,open=SES.open.has(x.id);
-    const remain=st&&st.eff!=null?'باقي '+span(st.eff):'بدون مدة',lowT=st&&st.eff!=null&&st.eff<86400;
-    const left=st&&st.dataLeft!=null?'باقي '+fmtB(Math.max(0,st.dataLeft)):'رصيد مفتوح',lowB=st&&st.dataLeft!=null&&st.dataLeft<500*1048576;
+    const remain=!c||!p?'غير متاح':st&&st.eff!=null?'باقي '+span(st.eff):'بدون مدة',lowT=st&&st.eff!=null&&st.eff<86400;
+    const left=!c||!p?'غير متاح':st&&st.dataLeft!=null?'باقي '+fmtB(Math.max(0,st.dataLeft)):'رصيد مفتوح',lowB=st&&st.dataLeft!=null&&st.dataLeft<500*1048576;
     const used=U.usage[x.username]?+U.usage[x.username].bytes:null;
     const rl=ep?rateTxt(ep.rate_up||ep.rate_down?(ep.rate_up||'0')+'/'+(ep.rate_down||'0'):''):'';
     return `<div class="sc2 ${x.stale?'stale':''} ${open?'open':''}" onclick="sesToggle(${x.id})">

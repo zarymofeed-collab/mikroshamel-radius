@@ -2,7 +2,7 @@
 let SUBP=[],SUBM=null,SUBL=null,SUBSEL={};
 const usd=v=>'$'+(Math.round(v*100)/100).toLocaleString('en-US');
 async function loadSub(){
-  const [pl,me,lv]=await Promise.all([rpc('rsub_plans_list'),rpc('rsub_my_subscription').catch(()=>null),rpc('rsub_my_live').catch(()=>null)]);
+  const [pl,me,lv]=await Promise.all([rpc('rsub_plans_list'),rpc('rsub_my_subscription'),rpc('rsub_my_live')]);
   SUBP=pl||[];SUBM=me;SUBL=lv;renderSub();
 }
 function renderSub(){

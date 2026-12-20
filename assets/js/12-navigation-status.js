@@ -2,42 +2,49 @@
 let tab='home';
 document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>show(a.dataset.t));
 function show(t){tab=t;if(typeof TITLES!=='undefined')$('ptitle').textContent=TITLES[t]||'';document.querySelectorAll('#nav a').forEach(a=>{const active=a.dataset.t==t;a.classList.toggle('on',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);load(t)}
+  document.querySelectorAll('main section').forEach(s=>s.classList.toggle('hide',s.id!='t-'+t));window.scrollTo(0,0);return load(t)}
 $('refresh').onclick=()=>{fetchCloudStatus(true);load(tab)};
 
 let OV=null,overviewPending=null;
 function latencyValue(v){if(v===null||v===undefined||v===''||typeof v==='boolean')return null;const n=Number(v);return Number.isFinite(n)&&n>=0?Math.round(n):null;}
 function latencyText(v){const n=latencyValue(v);return n===null?'—':n+' ms';}
 function readingClock(value){const d=new Date(value);return value&&Number.isFinite(d.getTime())?[d.getHours(),d.getMinutes(),d.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':'):'—';}
-async function load(t){
+let pageGeneration=0;
+function loadOverview(){
   const generation=cloudGeneration;
+  if(overviewPending?.generation===generation)return overviewPending.promise;
+  const entry={generation,promise:null};
+  entry.promise=rpc('radius_admin_overview').then(result=>{
+    if(generation!==cloudGeneration||!S)return;
+    if(!result||!result.cards||!Array.isArray(result.nas))throw new Error('بيانات لوحة المعلومات غير صالحة');
+    OV=result;renderOV();return result;
+  }).finally(()=>{if(overviewPending===entry)overviewPending=null;});
+  overviewPending=entry;return entry.promise;
+}
+function pageNotice(t,msg,error=false){
+  const section=$('t-'+t);if(!section)return;
+  let n=section.querySelector('[data-load-notice]');
+  if(!msg){n?.remove();return;}
+  if(!n){n=document.createElement('div');n.dataset.loadNotice='1';n.style.cssText='padding:12px;margin-bottom:10px;border:1px solid var(--div);border-radius:10px;background:var(--card);color:var(--text)';section.prepend(n);}
+  n.setAttribute('role',error?'alert':'status');n.textContent=msg;
+  if(error){const b=document.createElement('button');b.className='btn';b.textContent='إعادة المحاولة';b.onclick=()=>load(t);n.append(' ',b);}
+}
+async function load(t){
+  if(!S)return;
+  const generation=cloudGeneration,my=++pageGeneration;
+  const current=()=>S&&generation===cloudGeneration&&my===pageGeneration&&t===tab;
+  if(current())pageNotice(t,'جاري تحديث البيانات…');
   try{
     if(t==='activate'){await window.loadRadiusActivation();return;}
-    if(t=='home'||t=='nets'||t=='fix'||!OV){
-      if(!overviewPending||overviewPending.generation!==generation){
-        const entry={generation,promise:rpc('radius_admin_overview')};
-        overviewPending=entry;
-        entry.promise.then(()=>{if(overviewPending===entry)overviewPending=null},()=>{if(overviewPending===entry)overviewPending=null});
-      }
-      const result=await overviewPending.promise;
-      if(generation!==cloudGeneration||!S)return;
-      OV=result;renderOV();
-    }
-    if(generation!==cloudGeneration||!S||t!==tab)return;
     fetchCloudStatus();
-    if(t=='home')await loadDash();
-    if(t=='ses')loadSes();
-    if(t=='log')loadLog();
-    if(t=='plans')loadPlans();
-    if(t=='cards')loadUsers();
-    if(t=='print')initPrint();
-    if(t=='single')initSingle();
-    if(t=='sales')loadSales();
-    if(t=='sub')loadSub();
-    if(t=='fix')loadStale();
-  }catch(e){if(generation===cloudGeneration&&S){toast(e.message);const n=document.getElementById('nd-notice');if(t==='home'&&n){n.hidden=false;n.textContent='تعذر تحديث لوحة المعلومات. اضغط زر التحديث للمحاولة مجدداً.';}}}
+    if(['home','nets','fix'].includes(t))await loadOverview();
+    else if(!OV)loadOverview().catch(()=>{});
+    if(!current())return;
+    const tasks={home:()=>loadDash(),ses:()=>loadSes(),log:()=>loadLog(),plans:()=>loadPlans(),cards:()=>loadUsers(),print:()=>initPrint(),single:()=>initSingle(),sales:()=>loadSales(),sub:()=>loadSub(),fix:()=>loadStale()};
+    if(tasks[t])await tasks[t]();
+  }catch(e){if(current()){pageNotice(t,'تعذر تحديث الصفحة: '+e.message,true);return;}}
+  finally{if(current()&&$('t-'+t)?.querySelector('[data-load-notice]')?.getAttribute('role')==='status')pageNotice(t,'');}
 }
-
 // ── الحالة
 function sysCard(title,state,val,sub){return `<div class="card stat"><div class="l"><span class="dot ${state}"></span>${title}</div><div class="v">${val}</div><div class="s">${sub||''}</div></div>`}
 let cloudReading=null,cloudPending=null,cloudLastAttempt=0,cloudGeneration=0;
