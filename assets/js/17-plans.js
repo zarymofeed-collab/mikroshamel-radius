@@ -24,7 +24,7 @@ function renderPlans(){
         <button class="btn br" onclick="delPlan('${p.id}')">حذف</button></div></div>`}).join('')||`<div class="empty">${q?'لا توجد باقة بهذا الاسم':'لا توجد باقات — أضف باقة'}</div>`;
 }
 $('pq').oninput=renderPlans;$('padd').onclick=()=>planForm(null);
-function planCards(id){show('cards');$('ptitle').textContent=TITLES.cards;U.filter='all';setTimeout(()=>{$('uplan').value=id;renderUsers()},0);loadUsers().then(()=>{$('uplan').value=id;renderUsers()})}
+async function planCards(id){const epoch=sessionEpoch;U.filter='all';U.shown=150;await show('cards');if(epoch===sessionEpoch&&S&&tab==='cards'&&U.cards){$('uplan').value=id;renderUsers()}}
 async function togglePlan(id,a){if(!confirm(a?'تفعيل الباقة؟':'إيقاف الباقة؟ كروتها لن تعمل حتى تعيد تفعيلها.'))return;
   try{await api('PATCH','radius_plans?id=eq.'+id,{active:a});toast('تم');loadPlans()}catch(e){toast(e.message)}}
 async function delPlan(id){const p=PLANS.find(x=>x.id==id);if(PCOUNT[id])return toast(`لا يمكن حذف «${p.name}»: عليها ${PCOUNT[id]} كرت — انقلها أو احذفها أولاً`);

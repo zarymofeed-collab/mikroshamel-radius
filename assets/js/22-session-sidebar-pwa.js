@@ -1,12 +1,13 @@
 // ── الدخول
 $('lf').onsubmit=async e=>{e.preventDefault();try{localStorage.setItem(REM_KEY,$('lrem').checked?'1':'0')}catch(_){}$('lerr').textContent='';$('lb').disabled=true;
-  try{S=await auth('token?grant_type=password',{email:$('le').value.trim(),password:$('lp').value});store.set('rad_s',S);start()}
+  try{const epoch=++sessionEpoch;const next=await auth('token?grant_type=password',{email:$('le').value.trim(),password:$('lp').value});if(epoch!==sessionEpoch)return;S=next;store.set('rad_s',S);start()}
   catch(er){$('lerr').textContent=/invalid/i.test(er.message)?'البريد أو كلمة المرور غير صحيحة':er.message}
   $('lb').disabled=false};
-function logout(){if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);if(window.resetRadiusActivation)window.resetRadiusActivation();resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();
+function resetAccountData(){$('modal').classList.add('hide');PLANS=[];PCOUNT={};Object.assign(U,{cards:null,usage:{},bonus:{},at:0,filter:'all',shown:150,sel:new Set(),_sync:null});SES.prev={};SES.open.clear();SES.list=[];SUBP=[];SUBM=null;SUBL=null;SUBSEL={};overviewPending=null;pageGeneration++;document.querySelectorAll('[data-load-notice]').forEach(n=>n.remove());document.querySelectorAll('#ulist,#sgrid,#subcur,#cardstats,#homenets,#netlist,#lbody,#plist,#salbody,#saltot,#subplans,#subscription-request-history,#subreq,#cmdhist,#uchips,#ssum,#g_res,#s_res,#poslist,#mbox').forEach(n=>n.replaceChildren());}
+function logout(){sessionEpoch++;refreshEntry=null;if(S)fetch(SB+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+S.at}}).catch(()=>{});S=null;store.set('rad_s',null);if(window.resetRadiusActivation)window.resetRadiusActivation();resetCloudStatus();OV=null;resetAccountData();if(window.resetDashboardView)window.resetDashboardView();
   $('app').classList.add('hide');$('login').classList.remove('hide')}
 $('logout').onclick=logout;
-function start(){if(window.__SUPER){location.reload();return}resetCloudStatus();OV=null;if(window.resetDashboardView)window.resetDashboardView();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
+function start(){if(window.__SUPER)return;resetCloudStatus();OV=null;resetAccountData();if(window.resetDashboardView)window.resetDashboardView();$('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=S.email||'';$('who2').textContent=S.email||'';$('sbav').textContent=(S.email||'م')[0].toUpperCase();show(tab)}
 let refreshPending=null;
 async function refreshVisible(){
   if(!S||document.hidden||!$('modal').classList.contains('hide')||refreshPending)return;
@@ -45,7 +46,7 @@ $('side').addEventListener('touchend',e=>{if(tx0!=null&&e.changedTouches[0].clie
 document.addEventListener('keydown',e=>{if(e.key=='Escape')side(false)});
 function nb(id,v,show){const b=$(id);if(!b)return;b.textContent=v;b.classList.toggle('on',!!show)}
 function sideBadges(o){
-  const on=o.nas.reduce((a,n)=>a+n.online,0),bad=o.nas.reduce((a,n)=>a+n.bad_today,0),st=o.nas.reduce((a,n)=>a+n.stale,0);
+  const on=o.nas.reduce((a,n)=>a+(+n.online||0),0),bad=o.nas.reduce((a,n)=>a+(+n.bad_today||0),0),st=o.nas.reduce((a,n)=>a+(+n.stale||0),0);
   nb('nb-nets',o.nas.length,o.nas.length);nb('nb-ses',on,on);nb('nb-log',bad,bad);nb('nb-fix',st,st);
   nb('nb-cards',o.cards.total>999?(o.cards.total/1000).toFixed(1)+'k':o.cards.total,o.cards.total);nb('nb-plans',o.plans,o.plans);
   const {main,backup}=radiusReadings(o),tunnel=tunnelStatus();
@@ -66,5 +67,5 @@ $('instbtn').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.us
 window.addEventListener('appinstalled',()=>{$('instbtn').classList.add('hide');toast('تم تثبيت إدارة الراديوس كتطبيق')});
 S=store.get('rad_s');
 document.addEventListener('DOMContentLoaded',()=>{
-  if(!window.__SUPER&&S&&S.rt)token().then(start).catch(()=>{S=null;store.set('rad_s',null)});
+  if(!window.__SUPER&&S&&S.rt)token().then(start).catch(e=>{$('lerr').textContent='تعذر استعادة الجلسة: '+e.message;});
 },{once:true});
