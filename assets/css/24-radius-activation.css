@@ -18,3 +18,12 @@
  #t-activate .ra-summary,#t-activate .ra-grid{grid-template-columns:minmax(0,1fr)}
  #t-activate .ra-form .btn,#t-activate .ra-net .btn{width:100%}
 }
+
+#t-activate .ra-service{
+ border-inline-start:4px solid var(--teal);
+ padding:clamp(12px,2vw,24px);
+}
+#t-activate .ra-service-actions{display:flex;gap:8px;flex-wrap:wrap}
+#t-activate .ra-service-actions .pill{font-size:1rem}
+#t-activate #activationPlans{scroll-margin-top:85px}
+#t-activate #activationPlanList .ra-net .btn{justify-self:start}

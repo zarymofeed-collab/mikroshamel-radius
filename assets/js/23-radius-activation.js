@@ -7,7 +7,7 @@
     expired:['انتهت صلاحية التفعيل','p-bad'],suspended:['موقوف','p-warn']
   };
   const subscriptionStates={active:'نشط',trialing:'تجريبي',expired:'منتهٍ',suspended:'موقوف',cancelled:'ملغى'};
-  let sequence=0,working=null,lastStatus=null;
+  let sequence=0,working=null,lastStatus=null,pendingSubscription=false;
   const view=()=>$('activationView');
   const valid=(generation,seq)=>!!S&&generation===cloudGeneration&&tab==='activate'&&seq===sequence;
   function setStatus(message,error=false){
@@ -17,8 +17,9 @@
   function isRequestable(access){
     return access?.admin===false&&['none','rejected','expired'].includes(access.status);
   }
-  function canResume(access,router){
-    return access?.status==='approved'&&router?.paused===true;
+  const entitled=sub=>['active','trialing'].includes(sub?.status);
+  function canResume(access,sub,router){
+    return access?.status==='approved'&&entitled(sub)&&router?.paused===true;
   }
   function draw(access,subscription,overview,generation,seq){
     if(!valid(generation,seq))return;
@@ -28,7 +29,23 @@
     const subLabel=subscription===null?'تعذر التحقق':sub?subscriptionStates[sub.status]||'غير معروف':'لا يوجد اشتراك';
     const routers=Array.isArray(overview?.nas)?overview.nas:null;
     const requestable=isRequestable(access);
+    const subscribed=entitled(sub);
+    pendingSubscription=Array.isArray(subscription?.requests)&&subscription.requests.some(r=>r.status==='pending');
+    const enabled=subscribed&&access.status==='approved';
+    const plansSection=subscription!==null&&!subscribed&&!pendingSubscription
+      ? '<section class="card ra-main" id="activationPlans"><h3>باقات الراديوس</h3><div id="activationPlanList" class="help" aria-live="polite">جارٍ تحميل الباقات…</div></section>'
+      : '';
     view().innerHTML=`
+      <section class="card ra-main ra-service">
+        <h3>تفعيل الراديوس</h3>
+        <div class="help">${enabled?'اشتراك الراديوس صالح وتفعيل الحساب معتمد. تظهر حالة كل راوتر في القائمة أدناه.':subscription===null?'تعذر التحقق من الاشتراك. حدّث الحالة للمحاولة مرة أخرى.':subscribed?'الاشتراك صالح. تفعيل الحساب يتوقف على موافقة مدير النظام.':pendingSubscription?'طلب الاشتراك قيد مراجعة مدير النظام.':'اختر باقة وأرسل طلب الاشتراك من هذه الصفحة.'}</div>
+        <div class="ra-service-actions">${enabled
+          ? '<span class="pill p-ok" role="status">✓ مفعّل للحساب</span>'
+          : subscribed?'<span class="pill p-warn">التفعيل غير مكتمل</span>'
+          : subscription===null?'<button type="button" class="btn bg" id="activationTryAgain">إعادة التحقق</button>'
+          : pendingSubscription?'<span class="pill p-warn">طلب الاشتراك قيد المراجعة</span>':'<button type="button" class="btn bt" id="activationPickPlan">تفعيل الراديوس — عرض الباقات</button>'}</div>
+      </section>
+      ${plansSection}
       <div class="ra-summary">
         <div class="card"><span class="help">حالة طلب التفعيل</span><b><span class="pill ${state[1]}">${esc(state[0])}</span></b></div>
         <div class="card"><span class="help">رمز الحساب</span><b dir="ltr">${esc(code)}</b></div>
@@ -53,8 +70,13 @@
         <div class="help">يمكن إرسال الطلب دون ربط الراوتر. بعد الموافقة، يعتمد اتصال الراديوس على مسار الاتصال الذي أعدّه التطبيق.</div>
       </div>
       <div class="sec"><span class="sp">الراوترات المرتبطة</span><button type="button" id="activationNetworks" class="btn bg">إدارة الشبكات</button></div>
-      <div class="ra-grid">${routers===null?'<div class="card ra-error">تعذر تحميل الراوترات.</div>':routers.length?routers.map((router,i)=>`<div class="card ra-net"><div class="ra-net-row"><b>${esc(router.name||'راوتر')}</b><span class="pill ${router.paused===true?'p-warn':router.paused===false?'p-ok':'p-off'}">${router.paused===true?'موقوف مؤقتاً':router.paused===false?'مفعّل إدارياً':'غير معروف'}</span></div><div class="help" dir="ltr">${esc(router.ip||'—')}</div><div class="help">آخر طلب مصادقة: ${esc(router.last_auth?fmtT(router.last_auth):'غير متاح')}</div>${canResume(access,router)?`<button type="button" class="btn bt" data-activation-resume="${i}">استئناف الراديوس</button>`:''}</div>`).join(''):'<div class="card help">لا توجد راوترات مسجلة لهذا الحساب بعد.</div>'}</div>`;
+      <div class="ra-grid">${routers===null?'<div class="card ra-error">تعذر تحميل الراوترات.</div>':routers.length?routers.map((router,i)=>`<div class="card ra-net"><div class="ra-net-row"><b>${esc(router.name||'راوتر')}</b><span class="pill ${router.paused===true?'p-warn':router.paused===false?'p-ok':'p-off'}">${router.paused===true?'موقوف مؤقتاً':router.paused===false?'مفعّل إدارياً':'غير معروف'}</span></div><div class="help" dir="ltr">${esc(router.ip||'—')}</div><div class="help">آخر طلب مصادقة: ${esc(router.last_auth?fmtT(router.last_auth):'غير متاح')}</div>${canResume(access,sub,router)?`<button type="button" class="btn bt" data-activation-resume="${i}">استئناف الراديوس</button>`:''}</div>`).join(''):'<div class="card help">لا توجد راوترات مسجلة لهذا الحساب بعد.</div>'}</div>`;
     $('activationSubscription').onclick=()=>show('sub');
+    if(subscription===null)$('activationTryAgain').onclick=loadRadiusActivation;
+    else if(!subscribed&&!pendingSubscription){
+      $('activationPickPlan').onclick=()=>$('activationPlans').scrollIntoView({block:'start'});
+      void loadActivationPlans(generation,seq);
+    }
     $('activationNetworks').onclick=()=>show('nets');
     if(working?.generation===generation){
       view().querySelectorAll('button[type=submit],[data-activation-resume]').forEach(b=>b.disabled=true);
@@ -79,12 +101,12 @@
     view().querySelectorAll('[data-activation-resume]').forEach(button=>{
       button.onclick=async()=>{
         const row=routers[Number(button.dataset.activationResume)];
-        if(!valid(generation,seq)||working||!canResume(access,row))return;
+        if(!valid(generation,seq)||working||!canResume(access,sub,row))return;
         if(!confirm('استئناف الراديوس على هذا الراوتر؟'))return;
         await perform(generation,seq,async()=>{
-          const current=await rpc('radius_access_me');
+          const [current,contract]=await Promise.all([rpc('radius_access_me'),rpc('rsub_my_subscription')]);
           if(!valid(generation,seq))throw new Error('تم إلغاء العملية بعد مغادرة الصفحة.');
-          if(current?.status!=='approved')throw new Error('تفعيل الحساب غير صالح.');
+          if(!canResume(current,contract?.current,row))throw new Error('يلزم تفعيل الحساب واشتراك صالح.');
           const result=await rpc('radius_admin_set_paused',{p_nas:row.id,p_paused:false});
           if(result!==1)throw new Error('لم يتم تغيير حالة الراوتر.');
           const fresh=await rpc('radius_admin_overview');
@@ -93,6 +115,32 @@
         });
       };
     });
+  }
+  async function loadActivationPlans(generation,seq){
+    try{
+      const result=await rpc('rsub_plans_list');
+      if(!valid(generation,seq))return;
+      if(!Array.isArray(result))throw new Error('استجابة الباقات غير صالحة');
+      const plans=result.filter(p=>typeof p?.code==='string'&&p.code&&typeof p.name_ar==='string'&&
+        ['monthly','yearly','trial'].includes(p.billing)&&Number.isFinite(Number(p.price_usd??p.price_sar))&&
+        (p.price_usd??p.price_sar)!=null);
+      const list=$('activationPlanList');
+      list.innerHTML=plans.length?'<div class="ra-grid">'+plans.map((p,i)=>`<div class="card ra-net">
+        <b>${esc(p.name_ar)}</b><span>${p.billing==='trial'?'تجريبي':p.billing==='yearly'?'سنوي':'شهري'} · ${esc(p.duration_days??'—')} يوم</span>
+        <span dir="rtl">${esc(p.price_usd!=null?usd(Number(p.price_usd)):p.price_sar+' ر.س')}</span>
+        <button type="button" class="btn bt" data-activation-plan="${i}">طلب الاشتراك</button></div>`).join('')+'</div>':'لا توجد باقات متاحة حاليًا.';
+      list.querySelectorAll('[data-activation-plan]').forEach(button=>{
+        button.onclick=async()=>{
+          if(!valid(generation,seq)||button.disabled)return;
+          const plan=plans[Number(button.dataset.activationPlan)];
+          if(!plan)return;
+          button.disabled=true;
+          try{await subReq(plan.code,plans);}finally{if(valid(generation,seq))button.disabled=false;}
+        };
+      });
+    }catch(e){
+      if(valid(generation,seq))$('activationPlanList').textContent='تعذر تحميل الباقات. حدّث الحالة للمحاولة مرة أخرى.';
+    }
   }
   async function perform(generation,seq,operation){
     if(!valid(generation,seq)||working)return;
@@ -116,10 +164,10 @@
     if(a.status!=='fulfilled'||!a.value||!Object.hasOwn(accessStates,a.value.status)){
       view().innerHTML='<div class="card ra-error">تعذر التحقق من حالة التفعيل. اضغط تحديث الحالة.</div>';return;
     }
-    draw(a.value,b.status==='fulfilled'?(b.value||{}):null,c.status==='fulfilled'?c.value:null,generation,seq);
+    draw(a.value,b.status==='fulfilled'&&b.value&&Object.hasOwn(b.value,'current')?b.value:null,c.status==='fulfilled'?c.value:null,generation,seq);
   }
   window.loadRadiusActivation=loadRadiusActivation;
-  window.resetRadiusActivation=()=>{sequence++;working=null;lastStatus=null;if(view())view().replaceChildren()};
-  window.refreshRadiusActivationIfPending=()=>lastStatus==='pending'&&!working?loadRadiusActivation():Promise.resolve();
+  window.resetRadiusActivation=()=>{sequence++;working=null;lastStatus=null;pendingSubscription=false;if(view())view().replaceChildren()};
+  window.refreshRadiusActivationIfPending=()=>(lastStatus==='pending'||pendingSubscription)&&!working?loadRadiusActivation():Promise.resolve();
   $('activationRefresh').onclick=loadRadiusActivation;
 })();

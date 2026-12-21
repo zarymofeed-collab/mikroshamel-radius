@@ -78,15 +78,22 @@ function renderSub(){
     history.innerHTML=rq.length?rq.map(r=>'<tr><td>'+esc(r.plan_name)+'</td><td>'+(kinds[r.kind]||esc(r.kind))+'</td><td>'+esc(String(r.created_at||'').slice(0,10))+'</td><td>'+(rs[r.status]||esc(r.status))+(r.reject_reason?'<div class="help">'+esc(r.reject_reason)+'</div>':'')+'</td></tr>').join(''):'<tr><td colspan="4" class="help">لا توجد طلبات</td></tr>';
   }
 }
-async function subReq(code){
-  const p=SUBP.find(x=>x.code==code);if(!p)return;
+let subscriptionRequestInFlight=null;
+async function subReq(code,plans=SUBP){
+  const p=plans.find(x=>x.code==code);if(!p||!S||subscriptionRequestInFlight?.epoch===sessionEpoch)return;
   const net=prompt('اسم الشبكة (إجباري):');if(!net||!net.trim())return;
   const ph=(prompt('رقم الهاتف (إجباري):')||'').replace(/[^0-9+]/g,'');if(ph.length<7){toast('أدخل رقم هاتف صحيح');return}
   const note=prompt('ملاحظة للمدير (اختياري):')||'';
+  const request={epoch:sessionEpoch};
+  subscriptionRequestInFlight=request;
   try{
-    await rpc('rsub_request_create',{p_plan_code:code,p_network:net.trim(),p_note:('📞 '+ph+(note.trim()?'\n'+note.trim():'')),p_idem:(crypto.randomUUID?crypto.randomUUID():String(Date.now()))});
-    toast('تم إرسال الطلب ✓');loadSub();
+    const result=await rpc('rsub_request_create',{p_plan_code:code,p_network:net.trim(),p_note:('📞 '+ph+(note.trim()?'\n'+note.trim():'')),p_idem:(crypto.randomUUID?crypto.randomUUID():String(Date.now()))});
+    if(request.epoch!==sessionEpoch||!S)return;
+    if(result?.ok!==true)throw new Error('تعذر تأكيد إرسال طلب الاشتراك');
+    toast('تم إرسال الطلب ✓');if(tab==='activate')await window.loadRadiusActivation();else if(tab==='sub')await loadSub();
+    if(request.epoch!==sessionEpoch||!S)return;
     const txt='طلب اشتراك راديوس\nالباقة: '+p.name_ar+'\nالشبكة: '+net.trim()+'\nالهاتف: '+ph+(note.trim()?'\nملاحظة: '+note.trim():'');
     window.open('https://wa.me/967778492884?text='+encodeURIComponent(txt),'_blank');
-  }catch(e){toast(e.message||'خطأ')}
+  }catch(e){if(request.epoch===sessionEpoch&&S)toast(e.message||'خطأ');}
+  finally{if(subscriptionRequestInFlight===request)subscriptionRequestInFlight=null;}
 }
